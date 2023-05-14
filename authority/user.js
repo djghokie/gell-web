@@ -1,3 +1,7 @@
+const { State } = require('gell');
+
+const { materialize } = require('../domain/user');
+
 /**
  * WIP: idea here is that you have some authority that can create new users
  * 	- what does this mean in the context of genesis
