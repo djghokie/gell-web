@@ -1,4 +1,5 @@
 const assert = require('assert');
+const _ = require('lodash');
 
 const { init } = require('gell/future');
 
@@ -14,16 +15,26 @@ describe('session authority', function() {
 	})
 
 	describe('new user', function() {
-		let $user;
+		let $authority;
 
 		beforeEach(function() {
-			$user = init(userAuthority())[0];
+			[$authority] = init(userAuthority());
 		})
 
-		it('yields user state', function() {
-			const user_ = $user.next();
-			
-			assert(user_);
+		it('has an id', function() {
+			let user = $authority.next().value;
+
+			let user$ = user.snapshot();
+	
+			assert(user$.id);
+		})
+
+		it('has correct roles', function() {
+			let user = $authority.next().value;
+
+			let user$ = user.snapshot();
+	
+			assert.deepStrictEqual(user$.roles, ['anonymous']);
 		})
 	})
 })

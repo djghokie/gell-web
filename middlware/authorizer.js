@@ -11,7 +11,7 @@ const { State } = require('gell');
  * 
  * @param {*} allowedRoles 
  */
-module.exports = function* apiAuthorizer(cookieName, allowedRoles) {
+module.exports = function* apiAuthorizer(allowedRoles) {
 	const state = new State();
 	const conf = new State();
 	const events = new EventEmitter();
@@ -25,8 +25,7 @@ module.exports = function* apiAuthorizer(cookieName, allowedRoles) {
 
 		let isAuthorized = false;
 	
-		const { $sessionAuthority, $userIndex, } = await context.deps.resolve(
-			'$sessionAuthority',
+		const { $userIndex, } = await context.deps.resolve(
 			'$userIndex',
 			);
 	
@@ -41,6 +40,10 @@ module.exports = function* apiAuthorizer(cookieName, allowedRoles) {
 			else isAuthorized = true;
 		}
 	
+		/**
+		 * WIP: this associates the user with the context, but not clear if this should be
+		 * the responsibility of this authorizer
+		 */
 		if (isAuthorized) {
 			context.user = await $userIndex.next({ id: session.get('userId') }).value;
 	
