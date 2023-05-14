@@ -2,7 +2,7 @@ const assert = require('assert');
 
 const { DependencyContainer } = require('gell');
 
-const ping = require('../../../web/event/ping');
+const ping = require('../../event/ping');
 
 describe('ping events', function() {
 	let event;

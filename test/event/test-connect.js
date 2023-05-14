@@ -2,7 +2,7 @@ const assert = require('assert');
 
 const { DependencyContainer } = require('gell');
 
-const connect = require('../../../web/event/connect');
+const connect = require('../../event/connect');
 
 describe('connect events', function() {
 	let event;
