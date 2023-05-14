@@ -1,0 +1,17 @@
+{
+  "name": "gell-web",
+  "version": "0.0.1",
+  "description": "gell-based approach to working with browser applications",
+  "main": "index.js",
+  "scripts": {
+    "test": "mocha --recursive"
+  },
+  "keywords": [
+    "gell"
+  ],
+  "author": "Daniel Gay",
+  "license": "ISC",
+  "dependencies": {
+    "gell": "^1.14.0"
+  }
+}
