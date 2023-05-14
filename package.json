@@ -12,6 +12,8 @@
   "author": "Daniel Gay",
   "license": "ISC",
   "dependencies": {
-    "gell": "^1.14.0"
+    "gell": "^1.14.0",
+    "gell-session": "^0.5.1",
+    "njwt": "^2.0.0"
   }
 }
