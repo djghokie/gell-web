@@ -31,9 +31,11 @@ exports.sideEffect = async function(event) {
 
 	const { id: userId, userName } = user.snapshot();
 
+	/**
+	 * WIP: don't allow multiple login sessions
+	 * 	- this should be a separate event and side effect
+	 */
 	let sessions = await sessionStore.active({ type: 'LOGIN', userId });
-
-	// don't allow multiple login sessions
 	await Promise.all(sessions.map(s => end(materialize(s), deps)));
 
 	/**
