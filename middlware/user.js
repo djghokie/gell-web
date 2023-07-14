@@ -4,6 +4,9 @@ const EventEmitter = require('events');
 
 const { State } = require('gell');
 
+/**
+ * WIP: unclear if this is needed, or if authorizer can be used instead
+ */
 module.exports = function* userLoader() {
 	const state = new State();
 	const conf = new State();

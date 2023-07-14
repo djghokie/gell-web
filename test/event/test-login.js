@@ -39,9 +39,9 @@ describe('login events', function() {
 		}
 	})
 
-	describe('sideEffect', function() {
+	describe('effect', function() {
 		it('returns LOGIN session', async function() {
-			const login_ = await login.sideEffect(event);
+			const login_ = await login.effect(event);
 
 			assert(login_);
 
@@ -58,7 +58,7 @@ describe('login events', function() {
 		it('supports additional context attributes', async function() {
 			_.set(event, 'source.params.context', { org: 'acme' });
 
-			const login_ = await login.sideEffect(event);
+			const login_ = await login.effect(event);
 
 			const login$ = login_.snapshot();
 

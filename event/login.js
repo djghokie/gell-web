@@ -3,9 +3,8 @@ const _ = require('lodash');
 
 const materialize = require('gell/state/materialize');
 
+const endLoginAll = require('./logout-all');
 const login = require('../domain/login');
-
-const end = require('gell-session/work/end');
 
 /**
  * Creates a LOGIN session as a side effect (usually of authentication)
@@ -18,7 +17,7 @@ const end = require('gell-session/work/end');
  * @param {*} event 
  * @returns 
  */
-exports.sideEffect = async function(event) {
+exports.effect = async function(event) {
 	assert(event, 'event is required');
 	
 	const { user, session, deps } = event;
@@ -32,11 +31,12 @@ exports.sideEffect = async function(event) {
 	const { id: userId, userName } = user.snapshot();
 
 	/**
-	 * WIP: don't allow multiple login sessions
-	 * 	- this should be a separate event and side effect
+	 * WIP: flag to end all active login sessions
+	 * 	- is this really needed for most apps?
+	 * 	- instead of a flag, use an $active stream as optional dependency
 	 */
-	let sessions = await sessionStore.active({ type: 'LOGIN', userId });
-	await Promise.all(sessions.map(s => end(materialize(s), deps)));
+	const endActive = _.get(event, 'source.params.endActive');
+	if (endActive) await endLoginAll.effect({ deps });
 
 	/**
 	 * WIP
