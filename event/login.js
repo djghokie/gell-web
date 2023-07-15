@@ -36,7 +36,7 @@ exports.effect = async function(event) {
 	 * 	- this should be enforced by a "login authority"
 	 * 	- see cardinality concept in README for more
 	 */
-	const endActive = _.get(event, 'source.params.endActive');
+	const endActive = _.get(event, 'params.endActive');
 	if (endActive) await endLoginAll.effect({ deps });
 
 	/**
@@ -53,7 +53,7 @@ exports.effect = async function(event) {
 	});
 
 	// allow additional attributes to be set
-	const context = _.get(event, 'source.params.context');
+	const context = _.get(event, 'params.context');
 	if (context) materialize.all(context, login_);
 
 	await sessionStore.save(login_);

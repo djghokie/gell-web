@@ -33,10 +33,8 @@ module.exports = function* scenario($actions, deps) {
 	yield _login.then(login_ => {
 		return logout.effect({
 			deps,
-			source: {
-				params: {
-					sessionKey: { id: login_.id }
-				}
+			params: {
+				sessionKey: { id: login_.id }
 			}
 		});
 	})

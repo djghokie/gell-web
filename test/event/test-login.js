@@ -41,7 +41,7 @@ describe('login events', function() {
 		it('ends any active login sessions');
 
 		it('supports additional context attributes', async function() {
-			_.set(event, 'source.params.context', { org: 'acme' });
+			_.set(event, 'params.context', { org: 'acme' });
 
 			const login_ = await login.effect(event);
 

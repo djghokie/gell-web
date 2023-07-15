@@ -11,7 +11,7 @@ exports.effect = async function(event) {
 	const { deps } = event;
 	assert(deps, 'deps is required');
 	
-	const key = _.get(event, 'source.params.sessionKey');
+	const key = _.get(event, 'params.sessionKey');
 	assert(key, 'session key is required');
 
 	const { sessionStore } = await deps.resolve('sessionStore');

@@ -27,7 +27,7 @@ describe('logout event', function() {
 		beforeEach(function() {
 			sessionKey = { id: login_.id };
 
-			_.set(event, 'source.params.sessionKey', sessionKey);
+			_.set(event, 'params.sessionKey', sessionKey);
 		})
 
 		it('returns ended LOGIN session', async function() {
