@@ -1,6 +1,6 @@
 {
   "name": "gell-web",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "gell-based approach to working with browser applications",
   "main": "index.js",
   "scripts": {
@@ -15,8 +15,10 @@
     "gell": "^1.15.0",
     "gell-aws-dynamodb": "^0.18.0",
     "gell-event": "^0.0.1",
-    "gell-runtime": "^0.4.0",
     "gell-session": "^1.2.0",
     "njwt": "^2.0.0"
+  },
+  "devDependencies": {
+    "gell-runtime": "^0.4.0"
   }
 }
