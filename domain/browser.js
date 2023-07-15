@@ -17,7 +17,7 @@ class BrowserSession extends Session {
 function materialize(session$={}) {
 	const session = common(session$);
 	session.set('realm', 'WEB');
-	session.set('type', 'BROWSER');
+	session.set('type', 'WEB#BROWSER');
 	session.set('isNew', session$.isNew, 'server');
 	session.set('isAuthenticated', session$.isAuthenticated, 'server');
 

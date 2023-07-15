@@ -10,7 +10,7 @@ describe('websocket domain', function() {
 			const websocket$ = websocket_.snapshot();
 
 			assert.strictEqual(websocket$.realm, 'WEB');
-			assert.strictEqual(websocket$.type, 'WEBSOCKET');
+			assert.strictEqual(websocket$.type, 'WEB#WEBSOCKET');
 		})
 	})
 })

@@ -15,6 +15,7 @@ class User extends session.Session {
 function materialize(user$={}, _user) {
 	const user = _user || session.materialize(user$, User);
 	user.set('realm', 'WEB');
+	user.set('type', 'WEB#USER');
 	user.set('userName', user$.userName);  // NOTE: a combination of email and/or userName may uniquely identify user
 	user.set('roles', user$.roles);  // WIP: roles may someday be a separate domain (session)
 	user.set('email', user$.email);

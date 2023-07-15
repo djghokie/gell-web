@@ -12,13 +12,13 @@ describe('login scenario', function() {
 
 		login_ = await $login.next().value;
 		login$ = login_.snapshot();
-		assert.strictEqual(login$.type, 'LOGIN');
+		assert.strictEqual(login$.type, 'WEB#LOGIN');
 		assert(login$.initiatedTs);
 		assert(!login$.endedTs);
 
 		login_ = await $login.next().value;
 		login$ = login_.snapshot();
-		assert.strictEqual(login$.type, 'LOGIN');
+		assert.strictEqual(login$.type, 'WEB#LOGIN');
 		assert(login$.initiatedTs);
 		assert(login$.endedTs);
 	})

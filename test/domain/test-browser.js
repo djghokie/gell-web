@@ -10,7 +10,7 @@ describe('browser domain', function() {
 			const browser$ = browser_.snapshot();
 
 			assert.strictEqual(browser$.realm, 'WEB');
-			assert.strictEqual(browser$.type, 'BROWSER');
+			assert.strictEqual(browser$.type, 'WEB#BROWSER');
 		})
 	})
 })

@@ -36,7 +36,7 @@ describe('authorize event', function() {
 
 			const ws$ = ws_.snapshot();
 			assert(ws$);
-			assert.strictEqual(ws$.type, 'WEBSOCKET');
+			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
 			assert.strictEqual(ws$.userId, 'test');
 			assert.strictEqual(ws$.authorized, true);
 		})
@@ -47,7 +47,7 @@ describe('authorize event', function() {
 			const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
 
 			assert(ws$);
-			assert.strictEqual(ws$.type, 'WEBSOCKET');
+			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
 			assert.strictEqual(ws$.userId, 'test');
 			assert.strictEqual(ws$.authorized, true);
 		})

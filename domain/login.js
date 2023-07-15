@@ -13,7 +13,7 @@ const session = require('gell-session/domain/session');
 function materialize(login$={}) {
 	const session_ = session.materialize(login$);
 	session_.set('realm', 'WEB');
-	session_.set('type', 'LOGIN');
+	session_.set('type', 'WEB#LOGIN');
 	session_.set('persona', login$.persona);
 
 	return session_;

@@ -19,7 +19,7 @@ exports.effect = async function(event) {
 
 	logger.info(`websocket connection (id=${connectionId}) established`);
 
-	const existing$ = await store.lookup({ id: connectionId, realm: "WEB", type: "WEBSOCKET" });
+	const existing$ = await store.lookup({ id: connectionId, type: "WEB#WEBSOCKET" });
 	
 	if (existing$) {
 		logger.warn(`websocket session (connectionId=${connectionId}) already exists`);

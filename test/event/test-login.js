@@ -33,7 +33,7 @@ describe('login events', function() {
 			const login$ = login_.snapshot();
 
 			assert(login$.id);
-			assert.strictEqual(login$.type, 'LOGIN');
+			assert.strictEqual(login$.type, 'WEB#LOGIN');
 			assert.strictEqual(login$.userName, 'dan');
 			// assert.strictEqual(login$.persona, 'admin');  // WIP: needed?
 		})

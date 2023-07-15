@@ -15,7 +15,7 @@ async function endWebsocketSessions(userId, deps) {
 
 	let { logger, sessionStore } = await deps.resolve('sessionStore', 'logger');
 	
-	let sessions = await sessionStore.active({ userId, type: 'WEBSOCKET' });
+	let sessions = await sessionStore.active({ userId, type: 'WEB#WEBSOCKET' });
 
 	logger.info(`ending existing websocket sessions (count=${sessions.length}; userId=${userId})`);
 
@@ -33,7 +33,7 @@ async function endWebsocketSessions(userId, deps) {
 async function concurrentStrategy_keepExisting(_new, deps) {
 	assert(userId);
 
-	const [existing$] = await sessionStore.active({ userId, type: 'WEBSOCKET' });
+	const [existing$] = await sessionStore.active({ userId, type: 'WEB#WEBSOCKET' });
 	if (existing$) {
 		fnContext.logger.warn(`existing websocket session exists (userId=${userId}); multiple browser windows?`);
 
@@ -50,7 +50,7 @@ async function concurrentStrategy_revokeActive(_new, deps) {
 
 	const { userId } = _new;
 
-	const existing$ = await sessionStore.active({ userId, type: 'WEBSOCKET' });
+	const existing$ = await sessionStore.active({ userId, type: 'WEB#WEBSOCKET' });
 	if (existing$.length > 0) {
 		logger.warn(`existing websocket session exists (userId=${userId}); multiple browser windows?`);
 
@@ -104,7 +104,7 @@ async function authorize(event) {
 
 	const { sessionStore, $sessionAuthority } = await deps.resolve('sessionStore', '$sessionAuthority');
 
-	const existing$ = await sessionStore.lookup({ type: 'WEBSOCKET', id });
+	const existing$ = await sessionStore.lookup({ type: 'WEB#WEBSOCKET', id });
 	if (!existing$) {  // TEMP
 		await connect.effect({
 			deps,

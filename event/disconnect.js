@@ -43,7 +43,7 @@ exports.effect = async function(event) {
 
 	logger.info(`websocket connection (id=${connectionId}) ended`);
 
-	const ws$ = await store.lookup({ id: connectionId, realm: "WEB", type: "WEBSOCKET" });
+	const ws$ = await store.lookup({ id: connectionId, type: "WEB#WEBSOCKET" });
 
 	const ws_ = websocket.materialize(ws$);
 
