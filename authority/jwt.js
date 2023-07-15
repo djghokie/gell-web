@@ -29,12 +29,12 @@ const { BrowserSession } = require('../domain/browser');
 module.exports = function* authority(issuer) {
 	assert(issuer, 'issuer is required');
 
-	let state = new State();
+	const state = new State();
 
-	let conf = new State();
+	const conf = new State();
 	conf.set('issuer', issuer);
 
-	let events = new EventEmitter();
+	const events = new EventEmitter();
 
 	let args = yield { state, conf, events };
 

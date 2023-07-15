@@ -1,38 +1,43 @@
 const assert = require('assert');
+const _ = require('lodash');
 
 const websocket = require('../domain/websocket');
 
 /**
- * WIP: this would be the event handler from gell-http
- * 	- not lambda specific
- * 	- probably called something else
- * 		- "initiate" or "connect" or "authorize", "link", "establish"
- * 		- not a user action
- * 	- adapted from EI authorize
- * 		- this didn't create the ws session until it is authorized
- * 		- userId part of session table key
- * 			- this has changed with new session table implementations
+ * Establishes a new WEBSOCKET session when connection is initiated
  * 
  * @param {*} event 
  */
-exports.initiate = async function(event) {
+exports.effect = async function(event) {
 	assert(event, 'event is required');
 
-	const { connectionId, deps } = event;
+	const { deps } = event;
+	const { logger, store } = await deps.resolve('logger', 'store');
 
-	const { logger, store, $sessionAuthority } = await deps.resolve('logger', 'store');
+	const connectionId = _.get(event, 'params.connectionId');
+	assert(connectionId, 'connectionId is required');
 
 	logger.info(`websocket connection (id=${connectionId}) established`);
 
 	const existing$ = await store.lookup({ id: connectionId, realm: "WEB", type: "WEBSOCKET" });
-
+	
 	if (existing$) {
-	} else {
-		const ws_ = websocket.materialize({
-			id: connectionId,
-			authorized: false
-		});
+		logger.warn(`websocket session (connectionId=${connectionId}) already exists`);
 
-		return store.save(ws_);
+		return existing$;
 	}
+
+	/**
+	 * WIP: whats the parentId here?
+	 * 	- this will probably go away when key changes to type/id
+	 */
+
+	const ws_ = websocket.materialize({
+		id: connectionId,
+		authorized: false
+	});
+
+	await store.save(ws_);
+
+	return ws_;
 }

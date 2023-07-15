@@ -1,7 +1,5 @@
 const assert = require('assert');
 
-const { DependencyContainer } = require('gell');
-
 const connect = require('../../event/connect');
 
 describe('connect events', function() {
@@ -9,20 +7,22 @@ describe('connect events', function() {
 
 	beforeEach(function() {
 		event = {
-			deps: new DependencyContainer({
-				logger: console,
-
-				store: {
-					lookup: z => {},
-					save: z => {}
-				}
-			})
+			deps: this.deps
 		}
 	})
 
-	describe('initiate', function() {
-		it('works', function() {
-			return connect.initiate(event);
+	describe('effect', function() {
+		beforeEach(function() {
+			event.params = {
+				connectionId: '1234'
+			}
+		})
+		
+
+		it('returns WEBSOCKET connection', async function() {
+			const ws_ = await connect.effect(event);
+
+			assert(ws_);
 		})
 	})
 })

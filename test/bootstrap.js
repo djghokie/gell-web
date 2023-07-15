@@ -29,6 +29,8 @@ function setupContext(...args) {
 	this.deps = this.deps.branch({
 		sessionStore: store
 	});
+
+	this.deps.alias('sessionStore', 'store');
 }
 
 exports.mochaHooks = {

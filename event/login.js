@@ -9,10 +9,7 @@ const login = require('../domain/login');
 /**
  * Creates a LOGIN session as a side effect (usually of authentication)
  * 
- * WIP: sources from both user and (browser) session attributes
- * 	- kinda confusing
- * 	- shares same id as browser session
- * 	- probably should just source from browser session
+ * WIP: why is BROWSER session needed here?
  * 
  * @param {*} event 
  * @returns 
@@ -34,26 +31,25 @@ exports.effect = async function(event) {
 	 * WIP: flag to end all active login sessions
 	 * 	- is this really needed for most apps?
 	 * 	- instead of a flag, use an $active stream as optional dependency
+	 * 
+	 * UPDATE:
+	 * 	- this should be enforced by a "login authority"
+	 * 	- see cardinality concept in README for more
 	 */
 	const endActive = _.get(event, 'source.params.endActive');
 	if (endActive) await endLoginAll.effect({ deps });
 
 	/**
-	 * WIP
-	 * 	- this uses the id for the BROWSER session, which may or may not be a great idea
-	 * 	- effectively two "participants" in this session
-	 * 		- the anonymous user
-	 * 		- the authenticated user
-	 * 	- this is to allow lookup of login session in other apis
-	 * 	- using attribute "persona" as a way to distinguish the type os user logging in
-	 * 		- could use user type from org
-	 * 		- or could store roles
+	 * WIP: not sure what attributes actually need to be captured here
+	 * 	- also, this should delegate to a login authority
 	 */
 	const login_ = login.materialize({
-		id: session.get('id'),
-		userId: session.get('userId'),
-		userName,
-		persona: session.get('primaryRole')
+		userId,
+		userName
+		// id: session.get('id'),
+		// userId: session.get('userId'),
+		// userName,
+		// persona: session.get('primaryRole')
 	});
 
 	// allow additional attributes to be set
