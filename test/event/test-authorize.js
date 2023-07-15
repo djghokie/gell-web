@@ -1,36 +1,11 @@
 const assert = require('assert');
 
-const { State } = require('gell');
 const { init } = require('gell/future');
 
 const authorize = require('../../event/authorize');
 const connection = require('../../scenario/connection');
+const { sessionAuthority } = require('../../ut/authority');
 
-const browser = require('../../domain/browser');
-
-/**
- * WIP: move this to gell-web
- * 	- this is the browser session authority
- */
-function* sessionAuthority() {
-	let args = yield new State();
-
-	while (true) {
-		const { token } = args;
-
-		let session = browser.materialize({
-			userId: 'test'
-		});
-
-		if (token.status === 'EXPIRED') {
-			session.set('isNew', true, 'server');
-			session.set('roles', ['anonymous']);
-		}
-
-		args = yield session;
-	}
-}
- 
 describe('authorize event', function() {
 	let event, ws_;
 

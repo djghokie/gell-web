@@ -3,15 +3,9 @@ const assert = require('assert');
 const { DependencyContainer } = require('gell');
 const { init } = require('gell/future');
 
-const apiAuthorizer = require('../..//middlware/authorizer');
-
+const apiAuthorizer = require('../../middlware/authorizer');
 const browser = require('../../domain/browser');
-
-function* sessionAuthority() {
-	yield;
-
-	while (true) yield;
-}
+const { sessionAuthority } = require('../../ut/authority');
 
 function* userIndex() {
 	yield;
