@@ -52,5 +52,15 @@ describe('authorize event', function() {
 			assert.strictEqual(ws$.userId, 'test');
 			assert.strictEqual(ws$.authorized, true);
 		})
+
+		it('fails if token is invalid', async function() {
+			event.source = {
+				token: {
+					status: 'EXPIRED'
+				}
+			}
+
+			return assert.rejects(z =>  authorize.action(event));
+		})
 	})
 })

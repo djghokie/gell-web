@@ -45,7 +45,10 @@ exports.effect = async function(event) {
 
 	const ws$ = await store.lookup({ id: connectionId, type: "WEB#WEBSOCKET" });
 
+	assert(ws$, `connection (id=${connectionId}) not found`);
+
 	const ws_ = websocket.materialize(ws$);
+	ws_.set('ttl', _.get(event, 'params.ttl'));
 
 	await endEffect({
 		deps,

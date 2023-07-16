@@ -1,3 +1,21 @@
+/**
+ * Authorizes a websocket connection, associating a user with an existing WEBSOCKET session
+ * 
+ * WIP: deal with concurrent active WEBSOCKET sessions
+ * 	- tried a variety of solutions here
+ * 	- "end active"
+ * 		- just end the existing active sessions
+ * 		- broadcasting logic should only send messages to active sessions
+ * 		- this doesn't notify the end user in situations where they have opended multiple browsers
+ * 	- "keep existing"
+ * 		- don't authorize the new session
+ * 		- browser can display message saying new connection is concurrent
+ * 		- issues tho with disconnects not happening for some reason
+ * 	- "revoke active"
+ * 		- similar to "end active"
+ * 		- broadcast message indicating existing session no longer authorized
+ */
+
 const assert = require('assert');
 const when = require('when');
 
@@ -104,15 +122,6 @@ async function authorize(event) {
 
 	const { sessionStore, $sessionAuthority } = await deps.resolve('sessionStore', '$sessionAuthority');
 
-	const existing$ = await sessionStore.lookup({ type: 'WEB#WEBSOCKET', id });
-	if (!existing$) {  // TEMP
-		await connect.effect({
-			deps,
-			params: { connectionId: id }
-		})
-	}
-	// assert(existing$, `no existing websocket session (connectionId=${id})`);
-
 	const { token } = source;
 	assert(token, 'token is required');
 
@@ -124,6 +133,9 @@ async function authorize(event) {
 	const { userId, primaryRole, isNew } = auth.snapshotPartial(['userId', 'primaryRole', 'isNew'], 'server');
 
 	if (userId && !isNew) {
+		const existing$ = await sessionStore.lookup({ type: 'WEB#WEBSOCKET', id });
+		assert(existing$, `no existing websocket session (connectionId=${id})`);
+	
 		const websocket_ = websocket.materialize(existing$);
 	
 		// TODO: migrate

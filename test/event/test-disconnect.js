@@ -30,5 +30,32 @@ describe('disconnect events', function() {
 
 			assert(ws_);
 		})
+
+		it('ends WEBSOCKET connection', async function() {
+			await disconnect.effect(event);
+
+			const ws$ = await this.store.lookup({ id: ws_.id, type: 'WEB#WEBSOCKET' });
+
+			assert(ws$);
+			assert(ws$.endedTs);
+			assert(ws$.updatedTs);
+		})
+
+		it('updates ttl', async function() {
+			event.params.ttl = 100;
+
+			await disconnect.effect(event);
+
+			const ws$ = await this.store.lookup({ id: ws_.id, type: 'WEB#WEBSOCKET' });
+
+			assert(ws$);
+			assert.strictEqual(ws$.ttl, 100);
+		})
+
+		it('fails if connection not found', async function() {
+			event.params.connectionId = 'unknown';
+
+			return assert.rejects(z => disconnect.effect(event))
+		})
 	})
 })
