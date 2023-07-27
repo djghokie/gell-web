@@ -38,5 +38,16 @@ describe('logout event', function() {
 			const login$ = login_.snapshot();
 			assert(login$.endedTs);
 		})
+
+		it('updates ttl', async function() {
+			event.params.ttl = 100;
+
+			await endLogin.effect(event);
+
+			const login$ = await this.store.lookup({ id: login_.id, type: 'WEB#LOGIN' });
+
+			assert(login$);
+			assert.strictEqual(login$.ttl, 100);
+		})
 	})
 })

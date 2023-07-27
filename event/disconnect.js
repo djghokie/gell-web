@@ -38,7 +38,7 @@ exports.effect = async function(event) {
 	const { deps } = event;
 	const { logger, store } = await deps.resolve('logger', 'store');
 
-	const connectionId = _.get(event, 'params.connectionId');
+	const connectionId = _.get(event, 'context.connectionId');
 	assert(connectionId, 'connectionId is required');
 
 	logger.info(`websocket connection (id=${connectionId}) ended`);

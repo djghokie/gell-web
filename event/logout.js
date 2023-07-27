@@ -19,7 +19,7 @@ exports.effect = async function(event) {
 	const login$ = await sessionStore.lookup(key);
 
 	if (login$) {
-		const login_ = login.materialize(login);
+		const login_ = login.materialize(login$);
 
 		const endedTs = Date.now();
 	
@@ -30,6 +30,7 @@ exports.effect = async function(event) {
 		updates_.set('updatedTs', endedTs, 'put');
 		updates_.set('endedTs', endedTs, 'put');
 		updates_.set('activeTs', true, 'delete');
+		updates_.set('ttl', _.get(event, 'params.ttl'), 'put');
 	
 		await sessionStore.update(updates_);
 	

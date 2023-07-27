@@ -4,23 +4,30 @@ const { init } = require('gell/future');
 
 const disconnect = require('../../event/disconnect');
 const connection = require('../../scenario/connection');
+const { sessionAuthority } = require('../../ut/authority');
 
 describe('disconnect events', function() {
-	let event, ws_;
+	let event, ws_, $connection;
 
 	beforeEach(async function() {
-		const [$connection] = init(connection([].values(), this.deps));
+		const [$sessionAuthority] = init(sessionAuthority());
+
+		const deps = this.deps.branch({ $sessionAuthority })
+
+		let [$c] = init(connection([].values(), deps));
+		$connection = $c;
 
 		ws_ = await $connection.next().value;
 
 		event = {
-			deps: this.deps
+			deps,
+			params: {}
 		}
 	})
 
 	describe('effect', function() {
 		beforeEach(function() {
-			event.params = {
+			event.context = {
 				connectionId: ws_.id
 			}
 		})
@@ -53,9 +60,32 @@ describe('disconnect events', function() {
 		})
 
 		it('fails if connection not found', async function() {
-			event.params.connectionId = 'unknown';
+			event.context.connectionId = 'unknown';
 
 			return assert.rejects(z => disconnect.effect(event))
 		})
+
+		it('works after authorization', async function() {
+			await $connection.next().value;
+
+			await disconnect.effect(event);
+
+			const ws$ = await this.store.lookup({ id: ws_.id, type: 'WEB#WEBSOCKET' });
+
+			assert(ws$);
+			assert(ws$.endedTs);
+			assert(ws$.updatedTs);
+		})
+	})
+
+	it('using scenario', async function() {
+		await $connection.next().value;
+		await $connection.return().value;
+
+		const ws$ = await this.store.lookup({ id: ws_.id, type: 'WEB#WEBSOCKET' });
+
+		assert(ws$);
+		assert(ws$.endedTs);
+		assert(ws$.updatedTs);
 	})
 })

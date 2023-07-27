@@ -3,8 +3,8 @@ const { v4: uuid } = require('uuid');
 const { State } = require('gell');
 
 const connect = require('../event/connect');
-
-// const logout = require('../event/logout');
+const authorize = require('../event/authorize');
+const disconnect = require('../event/disconnect');
 
 module.exports = function* scenario($actions, deps) {
 	const scenario = new State();
@@ -13,30 +13,35 @@ module.exports = function* scenario($actions, deps) {
 	let args = yield scenario;
 
 	const connectionId = uuid();
-
-	/**
-	 * WIP: there is only an effect now
-	 * 	- usually called after authentication
-	 */
-	const connectEvent = {
-		deps,
-		params: {
-			connectionId
+	
+	try {
+		const connectEvent = {
+			deps,
+			params: {
+				connectionId
+			}
 		}
-	}
-	const _connection = connect.effect(connectEvent);
-	yield _connection;
+		const _connection = connect.effect(connectEvent);
+		yield _connection;
 
-	yield* $actions;
-
-	yield _connection.then(login_ => {
-		return logout.effect({
+		yield authorize.action({
 			deps,
 			source: {
-				params: {
-					sessionKey: { id: login_.id }
-				}
+				token: 'foo'
+			},
+			context: {
+				connectionId
 			}
 		});
-	})
+
+		yield* $actions;
+	} finally {
+		return disconnect.effect({
+			deps,
+			source: {},
+			context: {
+				connectionId
+			}
+		});
+	}
 }

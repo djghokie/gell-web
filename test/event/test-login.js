@@ -6,14 +6,13 @@ const user = require('../../domain/user');
 const browser = require('../../domain/browser');
 
 describe('login events', function() {
-	let event;
+	let event, session;
 
 	beforeEach(function() {
 		// WIP: should create these sessions with events
 
-		const session = browser.materialize({
-			primaryRole: 'admin'
-		})
+		session = browser.materialize();
+		session.set('primaryRole', 'admin');
 
 		event = {
 			user: user.materialize({
@@ -32,10 +31,10 @@ describe('login events', function() {
 
 			const login$ = login_.snapshot();
 
-			assert(login$.id);
+			assert.strictEqual(login$.id, session.id);
 			assert.strictEqual(login$.type, 'WEB#LOGIN');
 			assert.strictEqual(login$.userName, 'dan');
-			// assert.strictEqual(login$.persona, 'admin');  // WIP: needed?
+			assert.strictEqual(login$.persona, 'admin');
 		})
 
 		it('ends any active login sessions');

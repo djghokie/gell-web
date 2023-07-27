@@ -9,7 +9,12 @@ const login = require('../domain/login');
 /**
  * Creates a LOGIN session as a side effect (usually of authentication)
  * 
- * WIP: why is BROWSER session needed here?
+ * WIP: debatable whether or not the LOGIN and BROWSER sessions should share the same id
+ * 	- technically two different sessions
+ * 		- BRWOSER session is initiated before login in most applications
+ * 	- in most cases there would only be one LOGIN session per BROWSER session
+ * 	- logging out typically ends both the BROWSER and LOGIN sessions
+ * 	- this could be revisited in the future
  * 
  * @param {*} event 
  * @returns 
@@ -39,17 +44,12 @@ exports.effect = async function(event) {
 	const endActive = _.get(event, 'params.endActive');
 	if (endActive) await endLoginAll.effect({ deps });
 
-	/**
-	 * WIP: not sure what attributes actually need to be captured here
-	 * 	- also, this should delegate to a login authority
-	 */
+	// WIP: delegate to a login authority
 	const login_ = login.materialize({
+		id: session.get('id'),
 		userId,
-		userName
-		// id: session.get('id'),
-		// userId: session.get('userId'),
-		// userName,
-		// persona: session.get('primaryRole')
+		userName,
+		persona: session.get('primaryRole')
 	});
 
 	// allow additional attributes to be set
