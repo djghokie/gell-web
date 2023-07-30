@@ -23,6 +23,22 @@ describe('connect events', function() {
 			const ws_ = await connect.effect(event);
 
 			assert(ws_);
+
+			const ws$ = ws_.snapshot();
+
+			assert(ws$.id);
+			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
+		})
+
+		it('saves WEBSOCKET connection', async function() {
+			await connect.effect(event);
+
+			const ws$ = this.saved[0];
+
+			assert(ws$.id);
+			assert(ws$.activeTs);
+			assert.strictEqual(ws$.authorized, false);
+			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
 		})
 	})
 })

@@ -1,4 +1,5 @@
 const assert = require('assert');
+const _ = require('lodash');
 
 const { init } = require('gell/future');
 
@@ -46,6 +47,7 @@ describe('disconnect events', function() {
 			assert(ws$);
 			assert(ws$.endedTs);
 			assert(ws$.updatedTs);
+			assert(_.isUndefined(ws$.activeTs));
 		})
 
 		it('updates ttl', async function() {

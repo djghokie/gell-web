@@ -20,6 +20,7 @@ async function endEffect(event) {
 	updates_.set('type', session_.get('type'), 'key');
 	updates_.set('updatedTs', endedTs, 'put');
 	updates_.set('endedTs', endedTs, 'put');
+	updates_.set('activeTs', true, 'delete');
 	updates_.set('ttl', session_.get('ttl'), 'put');
 
 	await sessionStore.update(updates_);

@@ -34,7 +34,8 @@ exports.effect = async function(event) {
 
 	const ws_ = websocket.materialize({
 		id: connectionId,
-		authorized: false
+		activeTs: Date.now(),
+		authorized: false,
 	});
 
 	await store.save(ws_);

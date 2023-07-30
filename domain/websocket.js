@@ -6,6 +6,7 @@ function materialize(session$={}) {
 	const session_ = common(session$);
 	session_.set('realm', 'WEB');
 	session_.set('type', 'WEB#WEBSOCKET');
+	session_.set('activeTs', session$.activeTs);
 	session_.set('authorized', session$.authorized);
 	session_.set('role', session$.role);
 
