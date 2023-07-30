@@ -49,5 +49,11 @@ describe('logout event', function() {
 			assert(login$);
 			assert.strictEqual(login$.ttl, 100);
 		})
+
+		it('does not fail if LOGIN session missing', async function() {
+			event.params.sessionKey = { id: 'foo' }
+
+			await endLogin.effect(event);
+		})
 	})
 })

@@ -14,7 +14,7 @@ exports.effect = async function(event) {
 	const key = _.get(event, 'params.sessionKey');
 	assert(key, 'session key is required');
 
-	const { sessionStore } = await deps.resolve('sessionStore');
+	const { logger, sessionStore } = await deps.resolve('logger', 'sessionStore');
 
 	const login$ = await sessionStore.lookup(key);
 
@@ -37,5 +37,5 @@ exports.effect = async function(event) {
 		return login_;
 	}
 
-	assert.fail(`no LOGIN session (key=${JSON.stringify(key)}) found`);
+	logger.warn(`no LOGIN session (key=${JSON.stringify(key)}) found`);
 }
