@@ -35,6 +35,7 @@ describe('login events', function() {
 			assert.strictEqual(login$.type, 'WEB#LOGIN');
 			assert.strictEqual(login$.userName, 'dan');
 			assert.strictEqual(login$.persona, 'admin');
+			assert(login$.activeTs);
 		})
 
 		it('ends any active login sessions');

@@ -15,6 +15,7 @@ function materialize(login$={}) {
 	session_.set('realm', 'WEB');
 	session_.set('type', 'WEB#LOGIN');
 	session_.set('persona', login$.persona);
+	session_.set('activeTs', login$.activeTs);
 
 	return session_;
 }

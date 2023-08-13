@@ -37,6 +37,7 @@ describe('logout event', function() {
 
 			const login$ = login_.snapshot();
 			assert(login$.endedTs);
+			assert(_.isUndefined(login$.activeTs));
 		})
 
 		it('updates ttl', async function() {

@@ -24,6 +24,7 @@ exports.effect = async function(event) {
 		const endedTs = Date.now();
 	
 		login_.set('endedTs', endedTs);
+		login_.remove('activeTs');
 
 		const updates_ = new State();
 		Object.keys(key).forEach(k => updates_.set(k, key[k], "key"));

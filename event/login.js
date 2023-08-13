@@ -49,7 +49,8 @@ exports.effect = async function(event) {
 		id: session.get('id'),
 		userId,
 		userName,
-		persona: session.get('primaryRole')
+		persona: session.get('primaryRole'),
+		activeTs: Date.now()
 	});
 
 	// allow additional attributes to be set
