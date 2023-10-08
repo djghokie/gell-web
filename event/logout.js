@@ -5,6 +5,15 @@ const { State } = require('gell');
 
 const login = require('../domain/login')
 
+/**
+ * WIP: since this is an effect, login session should be passed in
+ * 	- remove the lookup
+ * 
+ * WIP: eventually use transaction here instead of session store
+ * 
+ * @param {*} event 
+ * @returns 
+ */
 exports.effect = async function(event) {
 	assert(event, 'event is required');
 	
