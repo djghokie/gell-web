@@ -9,6 +9,7 @@ function materialize(session$={}) {
 	session_.set('activeTs', session$.activeTs);
 	session_.set('authorized', session$.authorized);
 	session_.set('role', session$.role);
+	session_.set('context', session$.context);
 
 	return session_;
 }

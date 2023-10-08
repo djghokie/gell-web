@@ -26,7 +26,7 @@ module.exports = function* scenario($actions, deps) {
 
 		yield authorize.action({
 			deps,
-			source: {
+			params: {
 				token: 'foo'
 			},
 			context: {

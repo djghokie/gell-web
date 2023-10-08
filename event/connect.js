@@ -28,6 +28,10 @@ exports.effect = async function(event) {
 	}
 
 	/**
+	 * WIP: persist the CONNECT event here
+	 */
+
+	/**
 	 * WIP: whats the parentId here?
 	 * 	- this will probably go away when key changes to type/id
 	 */
@@ -36,6 +40,7 @@ exports.effect = async function(event) {
 		id: connectionId,
 		activeTs: Date.now(),
 		authorized: false,
+		context: _.get(event, 'params.context')
 	});
 
 	await store.save(ws_);

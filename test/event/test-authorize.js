@@ -1,10 +1,12 @@
 const assert = require('assert');
+const _ = require('lodash');
 
 const { init } = require('gell/future');
 
 const authorize = require('../../event/authorize');
 const connection = require('../../scenario/connection');
 const { sessionAuthority } = require('../../ut/authority');
+const websocket = require('../../domain/websocket');
 
 describe('authorize event', function() {
 	let event, ws_;
@@ -22,7 +24,7 @@ describe('authorize event', function() {
 
 	describe('action', function() {
 		beforeEach(function() {
-			event.source = {
+			event.params = {
 				token: '1234'
 			}
 			event.context = {
@@ -54,13 +56,90 @@ describe('authorize event', function() {
 		})
 
 		it('fails if token is invalid', async function() {
-			event.source = {
-				token: {
-					status: 'EXPIRED'
-				}
-			}
+			event.params.token = { status: 'EXPIRED' }
 
 			return assert.rejects(z =>  authorize.action(event));
+		})
+
+		describe('keep existing concurrency strategy', function() {
+			let existing$;
+
+			beforeEach(async function() {
+				const ws1$ = websocket.materialize({
+					authorized: true
+				}).snapshot();
+				const ws2$ = websocket.materialize({
+					authorized: true
+				}).snapshot();
+
+				await this.store.save(ws1$);
+				await this.store.save(ws2$);
+
+				existing$ = [ws1$, ws2$];
+
+				event.context.$existing = existing$.values();
+				event.params.concurrentStrategy = 'KEEP_EXISTING';
+			})
+
+			it('does not authorize connection if existing', async function() {
+				await authorize.action(event);
+	
+				const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+	
+				assert.strictEqual(ws$.authorized, false);
+			})
+
+			it('existing connections remain authorized', async function() {
+				await authorize.action(event);
+	
+				await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+	
+				assert.strictEqual(existing$[0].authorized, true);
+				assert.strictEqual(existing$[1].authorized, true);
+			})
+		})
+
+		describe('revoke active concurrency strategy', function() {
+			let existing$;
+
+			beforeEach(async function() {
+				const ws1$ = websocket.materialize({
+					authorized: true
+				}).snapshot();
+				const ws2$ = websocket.materialize({
+					authorized: true
+				}).snapshot();
+
+				await this.store.save(ws1$);
+				await this.store.save(ws2$);
+
+				existing$ = [ws1$, ws2$];
+
+				event.params.concurrentStrategy = 'REVOKE';
+				event.context.$existing = existing$.values();
+			})
+
+			it('authorizes new connection', async function() {
+				await authorize.action(event);
+	
+				const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+	
+				assert.strictEqual(ws$.authorized, true);
+			})
+
+			it('revokes existing connections', async function() {
+				await authorize.action(event);
+	
+				const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+	
+				assert.strictEqual(existing$[0].authorized, false);
+				assert(existing$[0].endedTs);
+				assert(_.isUndefined(existing$[0].activeTs));
+
+				assert.strictEqual(existing$[1].authorized, false);
+				assert(existing$[1].endedTs);
+				assert(_.isUndefined(existing$[1].activeTs));
+			})
 		})
 	})
 })
