@@ -10,7 +10,7 @@ async function endEffect(event) {
 
 	assert(session_, 'session_ is required');
 
-	const { sessionStore } = await deps.resolve('sessionStore');
+	const { store } = await deps.resolve('store');
 
 	const endedTs = session_.get('endedTs') || Date.now();
 
@@ -23,7 +23,7 @@ async function endEffect(event) {
 	updates_.set('activeTs', true, 'delete');
 	updates_.set('ttl', session_.get('ttl'), 'put');
 
-	await sessionStore.update(updates_);
+	await store.update(updates_);
 
 	return updates_;
 }
