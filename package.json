@@ -1,6 +1,6 @@
 {
   "name": "gell-web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "gell-based approach to working with browser applications",
   "main": "index.js",
   "scripts": {
@@ -12,8 +12,8 @@
   "author": "Daniel Gay",
   "license": "ISC",
   "dependencies": {
-    "gell": "^1.15.0",
-    "gell-aws-dynamodb": "^0.18.0",
+    "gell": "^1.16.0",
+    "gell-aws-dynamodb": "^0.18.1",
     "gell-event": "^0.0.1",
     "gell-session": "^1.2.0",
     "njwt": "^2.0.0"
