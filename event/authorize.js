@@ -49,15 +49,17 @@ async function concurrentStrategy_keepExisting(new_, $existing, deps) {
 
 async function* revoke(deps) {
 	async function doRevoke(ws$) {
-		// const { logger, $messageSender } = await deps.resolve('logger', '$messageSender');
+		const { store } = await deps.resolve('store');
 
 		const _ws = websocket.materialize(ws$);
 		_ws.set('authorized', false);
 
 		const updates = new State();
+		updates.set('id', ws$.id, 'key');
+		updates.set('type', ws$.type, 'key');
 		updates.set('authorized', false, 'put');
 
-		await end(_ws, deps, updates);
+		await store.update(updates);
 
 		/*
 		// NOTE: can't use $broadcaster here as it sends out to active websocket connection
@@ -81,14 +83,9 @@ async function* revoke(deps) {
 }
 
 async function concurrentStrategy_revokeActive(new_, $existing, deps) {
-	// const { logger, sessionStore, apiGateway } = await deps.resolve('logger', 'sessionStore', 'apiGateway');
-	const { logger, sessionStore } = await deps.resolve('logger', 'sessionStore');
-
 	await drain($existing, revoke(deps));
 
 	new_.set("authorized", true);
-
-	return sessionStore.save(new_);
 }
 
 /**

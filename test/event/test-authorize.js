@@ -104,9 +104,11 @@ describe('authorize event', function() {
 
 			beforeEach(async function() {
 				const ws1$ = websocket.materialize({
+					activeTs: new Date(),
 					authorized: true
 				}).snapshot();
 				const ws2$ = websocket.materialize({
+					activeTs: new Date(),
 					authorized: true
 				}).snapshot();
 
@@ -133,12 +135,10 @@ describe('authorize event', function() {
 				const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
 	
 				assert.strictEqual(existing$[0].authorized, false);
-				assert(existing$[0].endedTs);
-				assert(_.isUndefined(existing$[0].activeTs));
+				assert(existing$[0].activeTs);  // still active
 
 				assert.strictEqual(existing$[1].authorized, false);
-				assert(existing$[1].endedTs);
-				assert(_.isUndefined(existing$[1].activeTs));
+				assert(existing$[1].activeTs);  // still active
 			})
 		})
 	})
