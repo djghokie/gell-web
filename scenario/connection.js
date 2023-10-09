@@ -24,13 +24,17 @@ module.exports = function* scenario($actions, deps) {
 		const _connection = connect.effect(connectEvent);
 		yield _connection;
 
+		const session = new State();
+		session.set('isNew', false);
+		session.set('userId', 'setme');
+
 		yield authorize.action({
 			deps,
 			params: {
-				token: 'foo'
 			},
 			context: {
-				connectionId
+				connectionId,
+				session
 			}
 		});
 

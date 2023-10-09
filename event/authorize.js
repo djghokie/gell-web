@@ -1,19 +1,6 @@
 /**
  * Authorizes a websocket connection, associating a user with an existing WEBSOCKET session
  * 
- * WIP: deal with concurrent active WEBSOCKET sessions
- * 	- tried a variety of solutions here
- * 	- "end active"
- * 		- just end the existing active sessions
- * 		- broadcasting logic should only send messages to active sessions
- * 		- this doesn't notify the end user in situations where they have opended multiple browsers
- * 	- "keep existing"
- * 		- don't authorize the new session
- * 		- browser can display message saying new connection is concurrent
- * 		- issues tho with disconnects not happening for some reason
- * 	- "revoke active"
- * 		- similar to "end active"
- * 		- broadcast message indicating existing session no longer authorized
  */
 
 const assert = require('assert');
@@ -25,8 +12,6 @@ const end = require('gell-session/work/end');
 const drain = require('gell-aws-dynamodb/stream/drain');
 
 const websocket = require('../domain/websocket');
-
-// const { PostToConnectionCommand } = require("@aws-sdk/client-apigatewaymanagementapi");
 
 /**
  * Implements the "keep existing" strategy for dealing with multiple concurrent sessions
@@ -113,28 +98,23 @@ exports.action = async function(event) {
 
 	const { logger } = await deps.resolve('logger');
 
-	const { connectionId: id } = context;
+	const { connectionId: id, session } = context;
+	assert(id, 'connectionId is required');
+	assert(session, 'session is required');
 
 	logger.info(`authorizing connection (id='${id}')`);
 
-	const { sessionStore, $sessionAuthority } = await deps.resolve('sessionStore', '$sessionAuthority');
+	const { store } = await deps.resolve('store');
 
-	const { token } = params;
-	assert(token, 'token is required');
-
-	/**
-	 * NOTE: $sessionAuthority will create a new session in the event the token is expired or invalid
-	 * 	- this also means that there will be no userId associated with the token
-	 */
-	const auth = $sessionAuthority.next({ token }).value;
-	const { userId, primaryRole, isNew } = auth.snapshotPartial(['userId', 'primaryRole', 'isNew'], 'server');
+	const { userId, isNew } = session.snapshotPartial(['userId', 'isNew'], 'server');
 
 	if (userId && !isNew) {
-		const existing$ = await sessionStore.lookup({ type: 'WEB#WEBSOCKET', id });
+		const existing$ = await store.lookup({ type: 'WEB#WEBSOCKET', id });
 		assert(existing$, `no existing websocket session (connectionId=${id})`);
 	
 		const websocket_ = websocket.materialize(existing$);
 		websocket_.set('userId', userId);
+		websocket_.set('context', params.context);
 
 		const { concurrentStrategy } = params;
 
@@ -151,7 +131,7 @@ exports.action = async function(event) {
 		else websocket_.set('authorized', true);
 
 		// WIP: this should be an update
-		await sessionStore.save(websocket_);
+		await store.save(websocket_);
 
 		return websocket_;
 	}

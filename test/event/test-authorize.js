@@ -1,6 +1,6 @@
 const assert = require('assert');
-const _ = require('lodash');
 
+const { State } = require('gell');
 const { init } = require('gell/future');
 
 const authorize = require('../../event/authorize');
@@ -9,13 +9,15 @@ const { sessionAuthority } = require('../../ut/authority');
 const websocket = require('../../domain/websocket');
 
 describe('authorize event', function() {
-	let event, ws_;
+	let event, ws_, session_;
 
 	beforeEach(async function() {
 		const [$sessionAuthority] = init(sessionAuthority());
 		const [$connection] = init(connection([].values(), this.deps));
 
 		ws_ = await $connection.next().value;
+
+		session_ = $sessionAuthority.next({ token: 'unittest' }).value;
 
 		event = {
 			deps: this.deps.branch({ $sessionAuthority })
@@ -24,11 +26,14 @@ describe('authorize event', function() {
 
 	describe('action', function() {
 		beforeEach(function() {
+			const session = new State();
+
 			event.params = {
 				token: '1234'
 			}
 			event.context = {
-				connectionId: ws_.id
+				connectionId: ws_.id,
+				session: session_
 			}
 		})
 
@@ -55,7 +60,19 @@ describe('authorize event', function() {
 			assert.strictEqual(ws$.authorized, true);
 		})
 
-		it('fails if token is invalid', async function() {
+		it('saves context', async function() {
+			event.params.context = { message: 'gello!' }
+
+			await authorize.action(event);
+
+			const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+
+			assert(ws$);
+			assert.deepStrictEqual(ws$.context, { message: 'gello!' });
+		})
+
+		// NOTE: now passing in token
+		it.skip('fails if token is invalid', async function() {
 			event.params.token = { status: 'EXPIRED' }
 
 			return assert.rejects(z =>  authorize.action(event));
