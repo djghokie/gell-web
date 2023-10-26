@@ -19,6 +19,6 @@
     "njwt": "^2.0.0"
   },
   "devDependencies": {
-    "gell-runtime": "^0.4.0"
+    "gell-runtime": "0.5.3"
   }
 }
