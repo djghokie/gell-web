@@ -1,41 +1,43 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const { State } = require('gell');
+const user = require('../domain/user')
+const logout = require('../event/logout')
 
-const login = require('../event/login');
-const logout = require('../event/logout');
+module.exports = async function* login(userName, deps) {
+	assert(_.isString(userName), 'userName is required');
+	assert(deps, 'deps is required');
 
-module.exports = function* scenario($actions, deps) {
-	const user_ = new State();
-	const session_ = new State();
-	const scenario = new State();
-	scenario.set('user', user_);
-	scenario.set('session', session_);
+	const { logger, store } = deps.resolve('logger', 'store');
 
-	// WIP: this would keep a history of the event invocations
-	let args = yield scenario;
+	logger.info(`logging in as "${userName}"`);
 
-	/**
-	 * WIP: there is only an effect now
-	 * 	- usually called after authentication
-	 */
+	/*
 	const loginEvent = {
 		deps,
 		user: user_,
 		session: session_
 	}
 	const _login = login.effect(loginEvent);
-	yield _login;
+	*/
 
-	yield* $actions;
+	const user$ = await store.find('web.user', { userName });
+	assert(user$, `no user (userName=${userName}) found`);
 
-	yield _login.then(login_ => {
+	const user_ = user.materialize(user$);
+
+	try {
+		yield user_;
+
+		// WIP: now dispatch action events until return
+		// yield* $actions;
+	} finally {
 		return logout.effect({
 			deps,
 			params: {
-				sessionKey: { id: login_.id }
+				// sessionKey: { id: login_.id }
+				sessionKey: { type: 'FOO', id: 'bar' }
 			}
 		});
-	})
+	}
 }

@@ -17,7 +17,6 @@ describe('connect events', function() {
 				connectionId: '1234'
 			}
 		})
-		
 
 		it('returns WEBSOCKET connection', async function() {
 			const ws_ = await connect.effect(event);
@@ -33,7 +32,7 @@ describe('connect events', function() {
 		it('saves WEBSOCKET connection', async function() {
 			await connect.effect(event);
 
-			const ws$ = this.saved[0];
+			const ws$ = this.store.saved[0];
 
 			assert(ws$.id);
 			assert(ws$.activeTs);
