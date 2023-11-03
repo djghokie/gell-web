@@ -3,17 +3,8 @@ const _ = require('lodash');
 
 const validate = require('gell-session/validate');
 
-const user = require('gell-web/domain/user');
+const user = require('../../domain/user');
 
-/**
- * Add a new user
- * 
- * WIP
- * 	- combine with gell-web
- * 	- should probably be invite
- * 
- * @param {*} event 
- */
 exports.action = async function(event) {
 	validate.basic(event);
 }
