@@ -1,7 +1,7 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const validate = require('gell-event/validate');
+const validate = require('gell-session/validate');
 
 const user = require('gell-web/domain/user');
 

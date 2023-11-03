@@ -1,23 +1,12 @@
 const assert = require('assert');
 
-const { DependencyContainer } = require('gell');
-
 const ping = require('../../event/ping');
 
 describe('ping events', function() {
 	let event;
 
 	beforeEach(function() {
-		event = {
-			deps: new DependencyContainer({
-				logger: console,
-
-				store: {
-					lookup: z => {},
-					save: z => {}
-				}
-			})
-		}
+		event = this.event();
 	})
 
 	describe('action', function() {

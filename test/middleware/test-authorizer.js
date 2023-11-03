@@ -18,7 +18,7 @@ describe('api authorizer', function() {
 
 	beforeEach(function() {
 		context = {
-			deps: new DependencyContainer({
+			deps: this.deps.branch({
 				$sessionAuthority: sessionAuthority(),
 				$userIndex: userIndex(),
 			}),
