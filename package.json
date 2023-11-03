@@ -13,12 +13,12 @@
   "license": "ISC",
   "dependencies": {
     "gell": "^1.16.0",
-    "gell-aws-dynamodb": "^0.18.1",
-    "gell-event": "^0.0.1",
+    "gell-aws-dynamodb": "0.21.0",
+    "gell-event": "0.0.3",
     "gell-session": "^1.2.0",
     "njwt": "^2.0.0"
   },
   "devDependencies": {
-    "gell-runtime": "^0.4.0"
+    "gell-runtime": "0.5.3"
   }
 }
