@@ -12,12 +12,12 @@
   "author": "Daniel Gay",
   "license": "ISC",
   "dependencies": {
-    "gell": "^1.16.1",
-    "gell-aws-dynamodb": "0.22.0",
+    "gell": "^1.17.0",
     "gell-session": "^1.3.0",
     "njwt": "^2.0.0"
   },
   "devDependencies": {
+    "gell-aws-dynamodb": "^0.22.0",
     "gell-runtime": "0.5.3"
   }
 }

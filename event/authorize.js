@@ -8,7 +8,7 @@ const _ = require('lodash');
 
 const { State } = require('gell');
 
-const drain = require('gell-aws-dynamodb/stream/drain');
+const drain = require('gell/stream/drain');
 
 const websocket = require('../domain/websocket');
 
