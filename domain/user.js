@@ -2,25 +2,39 @@
  * Represents a user of a web application, distinguished from a person or identity
  */
 
-const session = require("gell-session/domain/session");
+const javascript = require('gell-domain/binding/javascript');
+const session = require('gell-session/domain/session');
 
 const TYPE = "WEB#USER";
 
-function materialize(user$={}, existing_) {
-	const user_ = existing_ || session.materialize(user$);
-	user_.set('realm', 'WEB');
-	user_.set('type', user$.type || TYPE);
-	user_.set('userName', user$.userName);  // NOTE: a combination of email and/or userName may uniquely identify user
-	user_.set('roles', user$.roles);  // WIP: roles may someday be a separate domain (session)
-	user_.set('email', user$.email);
+const model = {
+	extends: [session.model],
 
-	user_.set('externalId', user$.externalId);
-	user_.set('org', user$.org);
+	attributes: {
+		type: {
+			default: TYPE
+		},
+		roles: {  // WIP: roles may someday be a separate domain (session)
+			type: 'set'
+		},
+		email: 'email',
+		firstName: 'string',
+		lastName: 'string',
+		// fullName: format('%s, %s', 'lastName', 'firstName'), // WIP: no support yet for actor in gell-domain
 
-	return user_;
+		externalId: 'string',
+		org: 'complex',
+
+		notes: {
+			type: 'text',
+			description: 'general notes field'
+		},
+		suspendReason: 'string'
+	}
 }
 
 module.exports = {
 	TYPE,
-	materialize
+	model,
+	materialize: user$ => javascript.materialize(user$, model)
 }

@@ -13,6 +13,7 @@
   "license": "ISC",
   "dependencies": {
     "gell": "^1.18.0",
+    "gell-domain": "^0.0.2",
     "gell-session": "^1.5.1",
     "njwt": "^2.0.0"
   },

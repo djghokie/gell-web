@@ -1,19 +1,23 @@
-const assert = require('assert');
+const javascript = require('gell-domain/binding/javascript');
+const session = require('gell-session/domain/session');
 
-const { materialize: common } = require('gell-session/domain/session');
+const TYPE = "WEB#WEBSOCKET";
 
-function materialize(session$={}) {
-	const session_ = common(session$);
-	session_.set('realm', 'WEB');
-	session_.set('type', 'WEB#WEBSOCKET');
-	session_.set('activeTs', session$.activeTs);
-	session_.set('authorized', session$.authorized);
-	session_.set('role', session$.role);
-	session_.set('context', session$.context);
+const model = {
+	extends: [session.model],
 
-	return session_;
+	attributes: {
+		type: {
+			default: TYPE
+		},
+		authorized: 'boolean',
+		role: 'string',
+		context: 'complex',
+	}
 }
 
 module.exports = {
-	materialize
+	TYPE,
+	model,
+	materialize: ws$ => javascript.materialize(ws$, model)
 }

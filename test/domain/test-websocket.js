@@ -1,4 +1,5 @@
 const assert = require('assert');
+const _ = require('lodash');
 
 const websocket = require('../../domain/websocket');
 
@@ -9,8 +10,18 @@ describe('websocket domain', function() {
 
 			const websocket$ = websocket_.snapshot();
 
-			assert.strictEqual(websocket$.realm, 'WEB');
 			assert.strictEqual(websocket$.type, 'WEB#WEBSOCKET');
+		})
+
+		it('full image', function() {
+			const websocket_ = websocket.materialize({
+				activeTs: Date.now()
+			});
+
+			const websocket$ = websocket_.snapshot();
+
+			assert.strictEqual(websocket$.type, 'WEB#WEBSOCKET');
+			assert(_.isNumber(websocket$.activeTs));
 		})
 	})
 })

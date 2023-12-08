@@ -1,6 +1,19 @@
-const { Session, materialize: common } = require('gell-session/domain/session');
+const javascript = require('gell-domain/binding/javascript');
+const session = require('gell-session/domain/session');
 
-class BrowserSession extends Session {
+const TYPE = "WEB#BROWSER";
+
+const model = {
+	extends: [session.model],
+
+	attributes: {
+		type: {
+			default: TYPE
+		},
+	}
+}
+
+class BrowserSession extends session.Session {
 
 	constructor() {
 		super();
@@ -14,18 +27,17 @@ class BrowserSession extends Session {
 	
 }
 
-function materialize(session$={}) {
-	const session = common(session$);
-	session.set('realm', 'WEB');
-	session.set('type', 'WEB#BROWSER');
-	session.set('isNew', session$.isNew, 'server');
-	session.set('isAuthenticated', session$.isAuthenticated, 'server');
+function materialize(browser$={}) {
+	const browser_ = javascript.materialize(browser$, model, BrowserSession);
+	browser_.set('isNew', browser$.isNew, 'server');
+	browser_.set('isAuthenticated', browser$.isAuthenticated, 'server');
 
-	return session;
+	return browser_;
 }
 
 module.exports = {
 	BrowserSession,
-
+	TYPE,
+	model,
 	materialize
 }
