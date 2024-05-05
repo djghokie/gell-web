@@ -17,7 +17,9 @@ module.exports = class EventCatalog {
 		names.sort((n1, n2) => n1.localeCompare(n2));
 
 		return names.map(n => {
-			return this.events[n].__metadata
+			const { __metadata } = this.events[n];
+
+			return __metadata || { name: n };
 		});
 	}
 
