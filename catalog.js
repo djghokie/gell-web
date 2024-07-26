@@ -1,6 +1,9 @@
 const assert = require('assert');
 const _ = require('lodash');
 
+/**
+ * @deprecated use gell-session/directory instead
+ */
 module.exports = class EventCatalog {
 
 	constructor(events) {

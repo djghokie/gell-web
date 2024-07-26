@@ -2,6 +2,14 @@ const assert = require('assert');
 
 const { State } = require('gell');
 
+/**
+ * Handles incoming HTTP request and delegates to action trigger of event, based on request path
+ * 
+ * @param {*} catalog 
+ * @param {*} middleware 
+ * 
+ * @deprecated in favor of event bus implementation
+ */
 module.exports = function* dispatcher(catalog, middleware=[]) {
 	assert(catalog, 'event catalog is required');
 	assert(middleware.length < 2, 'multiple middleware functions not yet supported');
