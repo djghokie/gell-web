@@ -3,8 +3,17 @@ const _ = require('lodash');
 
 const websocket = require('../domain/websocket');
 
+exports.__metadata = {
+	name: 'websocket.connect',
+	triggers: {
+		effect: {}
+	}
+}
+
 /**
  * Establishes a new WEBSOCKET session when connection is initiated
+ * 
+ * WIP: use $txn
  * 
  * @param {*} event 
  */

@@ -19,6 +19,11 @@
 
 ## Lifecycle
 
+1. `connect`
+1. `authorize`
+1. `send`/`receive` zero or more messages
+1. `disconnect`
+
 ### Initiation
 
 * server side `connect` event
