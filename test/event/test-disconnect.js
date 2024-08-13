@@ -15,7 +15,7 @@ describe('disconnect events', function() {
 
 		const deps = this.deps.branch({ $sessionAuthority })
 
-		let [$c] = init(connection([].values(), deps));
+		const [$c] = init(connection([].values(), deps));
 		$connection = $c;
 
 		ws_ = await $connection.next().value;
@@ -27,20 +27,27 @@ describe('disconnect events', function() {
 	})
 
 	describe('effect', function() {
+		let $txn;
+
 		beforeEach(function() {
+			$txn = this.store.write();
+
 			event.context = {
-				connectionId: ws_.id
+				connectionId: ws_.id,
+				$txn
 			}
 		})
 
 		it('returns WEBSOCKET connection', async function() {
 			const ws_ = await disconnect.effect(event);
+			await $txn.return().value;
 
 			assert(ws_);
 		})
 
 		it('ends WEBSOCKET connection', async function() {
 			await disconnect.effect(event);
+			await $txn.return().value;
 
 			const ws$ = await this.store.lookup({ id: ws_.id, type: 'WEB#WEBSOCKET' });
 
@@ -54,6 +61,7 @@ describe('disconnect events', function() {
 			event.params.ttl = 100;
 
 			await disconnect.effect(event);
+			await $txn.return().value;
 
 			const ws$ = await this.store.lookup({ id: ws_.id, type: 'WEB#WEBSOCKET' });
 
@@ -71,6 +79,7 @@ describe('disconnect events', function() {
 			await $connection.next().value;
 
 			await disconnect.effect(event);
+			await $txn.return().value;
 
 			const ws$ = await this.store.lookup({ id: ws_.id, type: 'WEB#WEBSOCKET' });
 

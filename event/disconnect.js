@@ -1,60 +1,52 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const { State } = require('gell');
+const end = require('gell-session/event/end');
 
 const websocket = require('../domain/websocket');
 
-async function endEffect(event) {
-	const { deps, session_, updates_ = new State() } = event;
-
-	assert(session_, 'session_ is required');
-
-	const { store } = await deps.resolve('store');
-
-	const endedTs = session_.get('endedTs') || Date.now();
-
-	session_.set('endedTs', endedTs);
-
-	updates_.set('id', session_.get('id'), 'key');
-	updates_.set('type', session_.get('type'), 'key');
-	updates_.set('updatedTs', endedTs, 'put');
-	updates_.set('endedTs', endedTs, 'put');
-	updates_.set('activeTs', true, 'delete');
-	updates_.set('ttl', session_.get('ttl'), 'put');
-
-	await store.update(updates_);
-
-	return updates_;
+exports.__metadata = {
+	triggers: {
+		effect: {
+			params: {
+				connectionId: 'string'
+			},
+			transaction: 'JOIN'
+		}
+	}
 }
 
 /**
- * Establishes a new WEBSOCKET session when connection is initiated
+ * Ends an existing WEBSOCKET session when connection is terminated
+ * 
+ * WIP: gell-session 1.9
+ * 	- use expire event
  * 
  * @param {*} event 
  */
 exports.effect = async function(event) {
-	assert(event, 'event is required');
-
-	const { deps } = event;
-	const { logger, store } = await deps.resolve('logger', 'store');
-
-	const connectionId = _.get(event, 'context.connectionId');
+	const { context={}, deps } = event;
+	
+	const { connectionId, $txn } = context;
 	assert(connectionId, 'connectionId is required');
+
+	const { logger, store } = deps.resolve('logger', 'store');
 
 	logger.info(`websocket connection (id=${connectionId}) ended`);
 
 	const ws$ = await store.lookup({ id: connectionId, type: "WEB#WEBSOCKET" });
-
 	assert(ws$, `connection (id=${connectionId}) not found`);
 
 	const ws_ = websocket.materialize(ws$);
 	ws_.set('ttl', _.get(event, 'params.ttl'));
 
-	await endEffect({
-		deps,
-		session_: ws_
+	await end.effect({
+		context: {
+			session_: ws_,
+			$txn
+		},
+		deps
 	});
-	
+
 	return ws_;
 }
