@@ -54,7 +54,7 @@ exports.effect = async function(event) {
 	const ws_ = websocket.materialize({
 		id: connectionId,
 		// activeTs: Date.now(),
-		authorized: false,
+		status: 'CONNECTED',
 		context: _.get(event, 'params.context')
 	});
 

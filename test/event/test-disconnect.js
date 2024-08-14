@@ -42,7 +42,12 @@ describe('disconnect events', function() {
 			const ws_ = await disconnect.effect(event);
 			await $txn.return().value;
 
-			assert(ws_);
+			const ws$ = ws_.snapshot();
+
+			assert(ws$.endedTs);
+			assert(ws$.updatedTs);
+			assert(_.isUndefined(ws$.activeTs));
+			assert.strictEqual(ws$.status, 'ENDED');
 		})
 
 		it('ends WEBSOCKET connection', async function() {
@@ -51,10 +56,10 @@ describe('disconnect events', function() {
 
 			const ws$ = await this.store.lookup({ id: ws_.id, type: 'WEB#WEBSOCKET' });
 
-			assert(ws$);
 			assert(ws$.endedTs);
 			assert(ws$.updatedTs);
 			assert(_.isUndefined(ws$.activeTs));
+			assert.strictEqual(ws$.status, 'ENDED');
 		})
 
 		it('updates ttl', async function() {

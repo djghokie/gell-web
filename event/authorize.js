@@ -1,8 +1,3 @@
-/**
- * Authorizes a websocket connection, associating a user with an existing WEBSOCKET session
- * 
- */
-
 const assert = require('assert');
 const _ = require('lodash');
 
@@ -11,6 +6,20 @@ const { State } = require('gell');
 const drain = require('gell/stream/drain');
 
 const websocket = require('../domain/websocket');
+
+exports.__metadata = {
+	triggers: {
+		effect: {
+			params: {
+				connectionId: 'string',
+			},
+			context: {
+				browser_: 'state'
+			},
+			transaction: 'JOIN'
+		}
+	}
+}
 
 /**
  * Implements the "keep existing" strategy for dealing with multiple concurrent sessions
@@ -73,6 +82,57 @@ async function concurrentStrategy_revokeActive(new_, $existing, deps) {
 }
 
 /**
+ * WIP: other attributes to set
+ * 	- activeTs?
+ * 		- call activate?
+ * 	- user
+ * 	- status
+ */
+async function doAuthorize(websocket_, browser_, $txn) {
+	const { userId } = browser_.snapshotPartial(['userId']);
+	assert(userId, `browser session not associated with user`);
+
+	websocket_.set('userId', userId);
+	websocket_.set('status', 'AUTHORIZED');
+	websocket_.remove('ttl');
+
+	// $txn.next({ name: 'websocket.authorize' });
+	$txn.next({ operation: 'put', item: websocket_ });
+}
+
+/**
+ * Authorizes a websocket connection, associating a user with an existing WEBSOCKET session
+ * 
+ * WIP: JWT token no longer passed to this event
+ * 	- previous implementations decoded the token as the browser session
+ * 	- we need additional information about the user that is not currently encoded
+ * 	- BROWSER session state should be passed in instead
+ * 	- caller can create BROWSER session as needed
+ * 	- this may change back in future implementations
+ * 
+ * @param {*} event 
+ * @returns 
+ */
+exports.effect = async function(event) {
+	const { params={}, deps, context={} } = event;
+
+	const { logger, store } = deps.resolve('logger', 'store');
+
+	const { connectionId: id } = params;
+
+	const existing$ = await store.lookup({ type: 'WEB#WEBSOCKET', id });
+	assert(existing$, `no existing websocket session (connectionId=${id})`);
+
+	const websocket_ = websocket.materialize(existing$);
+
+	const { browser_, $txn } = context;
+
+	await doAuthorize(websocket_, browser_, $txn);
+
+	return websocket_;
+}
+
+/**
  * Explicitly authorizes a WEBSOCKET connection
  * 
  * CONCURRENCY:
@@ -88,14 +148,17 @@ async function concurrentStrategy_revokeActive(new_, $existing, deps) {
  * 			- authorized
  * 			- active
  * 
+ * WIP: use transaction
+ * 
+ * WIP: is this ever really an action or always an effect?
+ * 
  * @param {*} event 
  * @returns 
  */
 exports.action = async function(event) {
-	assert(event);
 	const { params={}, deps, context } = event;
 
-	const { logger } = await deps.resolve('logger');
+	const { logger, store } = deps.resolve('logger', 'store');
 
 	const { connectionId: id, session } = context;
 	assert(id, 'connectionId is required');
@@ -103,10 +166,8 @@ exports.action = async function(event) {
 
 	logger.info(`authorizing connection (id='${id}')`);
 
-	const { store } = await deps.resolve('store');
-
+	// WIP: not sure why isNew is being checked here
 	const { userId, isNew } = session.snapshotPartial(['userId', 'isNew'], 'server');
-
 	if (userId && !isNew) {
 		const existing$ = await store.lookup({ type: 'WEB#WEBSOCKET', id });
 		assert(existing$, `no existing websocket session (connectionId=${id})`);

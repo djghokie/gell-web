@@ -1,15 +1,15 @@
 const assert = require('assert');
 
-const { State } = require('gell');
 const { init } = require('gell/future');
 
 const authorize = require('../../event/authorize');
 const connection = require('../../scenario/connection');
 const { sessionAuthority } = require('../../ut/authority');
 const websocket = require('../../domain/websocket');
+const browser = require('../../domain/browser');
 
 describe('authorize event', function() {
-	let event, ws_, session_;
+	let event, ws_, session_, browser_;
 
 	beforeEach(async function() {
 		const [$sessionAuthority] = init(sessionAuthority());
@@ -19,17 +19,59 @@ describe('authorize event', function() {
 
 		session_ = $sessionAuthority.next({ token: 'unittest' }).value;
 
+		browser_ = browser.materialize({
+			userId: '100'
+		});
+
 		event = {
 			deps: this.deps.branch({ $sessionAuthority })
 		};
 	})
 
-	describe('action', function() {
+	describe('effect', function() {
+		let $txn;
+
 		beforeEach(function() {
-			const session = new State();
+			$txn = this.store.write();
 
 			event.params = {
-				token: '1234'
+				connectionId: ws_.id,
+			}
+			event.context = {
+				browser_,
+				$txn
+			}
+		})
+	
+		it('returns WEBSOCKET session', async function() {
+			const ws_ = await authorize.effect(event);
+			await $txn.return().value;
+			assert(ws_);  // not the session yet
+
+			const ws$ = ws_.snapshot();
+			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
+			assert.strictEqual(ws$.userId, '100');
+			assert.strictEqual(ws$.status, 'AUTHORIZED');
+			assert(!ws$.ttl);
+		})
+
+		it('saves WEBSOCKET session with correct attributes', async function() {
+			await authorize.effect(event);
+			await $txn.return().value;
+
+			const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+
+			assert.strictEqual(ws$.id, ws_.id);
+			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
+			assert.strictEqual(ws$.userId, '100');
+			assert.strictEqual(ws$.status, 'AUTHORIZED');
+			assert(!ws$.ttl);
+		})
+	})
+
+	describe('action', function() {
+		beforeEach(function() {
+			event.params = {
 			}
 			event.context = {
 				connectionId: ws_.id,
@@ -58,6 +100,7 @@ describe('authorize event', function() {
 			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
 			assert.strictEqual(ws$.userId, 'test');
 			assert.strictEqual(ws$.authorized, true);
+			// assert(!ws$.ttl);
 		})
 
 		it('saves context', async function() {
@@ -69,13 +112,6 @@ describe('authorize event', function() {
 
 			assert(ws$);
 			assert.deepStrictEqual(ws$.context, { message: 'gello!' });
-		})
-
-		// NOTE: now passing in token
-		it.skip('fails if token is invalid', async function() {
-			event.params.token = { status: 'EXPIRED' }
-
-			return assert.rejects(z =>  authorize.action(event));
 		})
 
 		describe('keep existing concurrency strategy', function() {

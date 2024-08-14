@@ -32,6 +32,7 @@ describe('connect events', function() {
 
 			assert(ws$.id);
 			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
+			assert.strictEqual(ws$.status, 'CONNECTED');
 		})
 
 		it('saves WEBSOCKET connection', async function() {
@@ -43,9 +44,8 @@ describe('connect events', function() {
 			assert(ws$.id);
 			assert(ws$.initiatedTs);
 			// assert(!ws$.activeTs);  // WIP: do we really need this to be active?; no user associated
-			assert.strictEqual(ws$.authorized, false);
 			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
-			// assert.strictEqual(ws$.status, 'CONNECTED');
+			assert.strictEqual(ws$.status, 'CONNECTED');
 		})
 
 		it('sets ttl', async function() {
