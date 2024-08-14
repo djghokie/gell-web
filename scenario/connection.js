@@ -9,19 +9,23 @@ const disconnect = require('../event/disconnect');
 module.exports = function* scenario($actions, deps) {
 	const scenario = new State();
 
+	const { store } = deps.resolve('store');
+
 	// WIP: this would keep a history of the event invocations
 	let args = yield scenario;
 
 	const connectionId = uuid();
 	
 	try {
+		let $txn = store.write();
 		const connectEvent = {
 			deps,
 			params: {
 				connectionId
-			}
+			},
+			context: { $txn }
 		}
-		const _connection = connect.effect(connectEvent);
+		const _connection = connect.effect(connectEvent).finally(z => $txn.return().value);
 		yield _connection;
 
 		const session = new State();
@@ -40,12 +44,16 @@ module.exports = function* scenario($actions, deps) {
 
 		yield* $actions;
 	} finally {
+		const $txn = store.write();
+
 		return disconnect.effect({
 			deps,
-			source: {},
 			context: {
-				connectionId
+				connectionId,
+				$txn
 			}
-		});
+		})
+		.finally(z => $txn.return().value)
+		;
 	}
 }
