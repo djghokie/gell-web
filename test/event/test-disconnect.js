@@ -32,10 +32,10 @@ describe('disconnect events', function() {
 		beforeEach(function() {
 			$txn = this.store.write();
 
-			event.context = {
-				connectionId: ws_.id,
-				$txn
+			event.params = {
+				connectionId: ws_.id				
 			}
+			event.context = { $txn }
 		})
 
 		it('returns WEBSOCKET connection', async function() {
@@ -75,7 +75,7 @@ describe('disconnect events', function() {
 		})
 
 		it('fails if connection not found', async function() {
-			event.context.connectionId = 'unknown';
+			event.params.connectionId = 'unknown';
 
 			return assert.rejects(z => disconnect.effect(event))
 		})

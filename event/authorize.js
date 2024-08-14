@@ -120,6 +120,8 @@ exports.effect = async function(event) {
 
 	const { connectionId: id } = params;
 
+	logger.info(`authorizing connection (id='${id}')`);
+
 	const existing$ = await store.lookup({ type: 'WEB#WEBSOCKET', id });
 	assert(existing$, `no existing websocket session (connectionId=${id})`);
 

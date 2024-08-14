@@ -47,11 +47,13 @@ module.exports = function* scenario($actions, deps) {
 		const $txn = store.write();
 
 		return disconnect.effect({
-			deps,
-			context: {
+			params: {
 				connectionId,
+			},
+			context: {
 				$txn
-			}
+			},
+			deps,
 		})
 		.finally(z => $txn.return().value)
 		;

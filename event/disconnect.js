@@ -25,10 +25,9 @@ exports.__metadata = {
  * @param {*} event 
  */
 exports.effect = async function(event) {
-	const { context={}, deps } = event;
+	const { params={}, context={}, deps } = event;
 	
-	const { connectionId, $txn } = context;
-	assert(connectionId, 'connectionId is required');
+	const { connectionId } = params;
 
 	const { logger, store } = deps.resolve('logger', 'store');
 
@@ -43,7 +42,7 @@ exports.effect = async function(event) {
 	await end.effect({
 		context: {
 			session_: ws_,
-			$txn
+			$txn: context.$txn
 		},
 		deps
 	});
