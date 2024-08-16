@@ -65,6 +65,8 @@ describe('authorize event', function() {
 			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
 			assert.strictEqual(ws$.userId, '100');
 			assert.strictEqual(ws$.status, 'AUTHORIZED');
+			assert(ws$.activeTs);
+			assert(ws$.updatedTs);
 			assert(!ws$.ttl);
 		})
 	})

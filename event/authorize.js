@@ -2,8 +2,9 @@ const assert = require('assert');
 const _ = require('lodash');
 
 const { State } = require('gell');
-
 const drain = require('gell/stream/drain');
+
+const activate = require('gell-session/event/activate');
 
 const websocket = require('../domain/websocket');
 
@@ -86,15 +87,22 @@ async function concurrentStrategy_revokeActive(new_, $existing, deps) {
  * 	- activeTs?
  * 		- call activate?
  * 	- user
- * 	- status
  */
-async function doAuthorize(websocket_, browser_, $txn) {
+async function doAuthorize(websocket_, browser_, $txn, deps) {
 	const { userId } = browser_.snapshotPartial(['userId']);
 	assert(userId, `browser session not associated with user`);
 
 	websocket_.set('userId', userId);
 	websocket_.set('status', 'AUTHORIZED');
+	websocket_.set('updatedTs', Date.now());
 	websocket_.remove('ttl');
+
+	await activate.effect({
+		context: {
+			session_: websocket_
+		},
+		deps
+	});
 
 	// $txn.next({ name: 'websocket.authorize' });
 	$txn.next({ operation: 'put', item: websocket_ });
@@ -129,7 +137,7 @@ exports.effect = async function(event) {
 
 	const { browser_, $txn } = context;
 
-	await doAuthorize(websocket_, browser_, $txn);
+	await doAuthorize(websocket_, browser_, $txn, deps);
 
 	return websocket_;
 }
@@ -177,6 +185,7 @@ exports.action = async function(event) {
 		const websocket_ = websocket.materialize(existing$);
 		websocket_.set('userId', userId);
 		websocket_.set('context', params.context);
+		websocket_.set('updatedTs', Date.now());
 
 		const { concurrentStrategy } = params;
 
