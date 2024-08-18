@@ -11,16 +11,16 @@ function* sessionAuthority() {
 	while (true) {
 		const { token } = args;
 
-		let session = browser.materialize({
+		const browser_ = browser.materialize({
 			userId: 'test'
 		});
 
 		if (token.status === 'EXPIRED') {
-			session.set('isNew', true, 'server');
-			session.set('roles', ['anonymous']);
+			browser_.set('isNew', true, 'server');
+			browser_.set('roles', ['anonymous']);
 		}
 
-		args = yield session;
+		args = yield browser_;
 	}
 }
 

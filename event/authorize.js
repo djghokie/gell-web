@@ -1,21 +1,39 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const { State } = require('gell');
-const drain = require('gell/stream/drain');
+const { array: arraySink } = require('gell/stream/sink');
+const stream = require('gell/stream/stream');
 
 const activate = require('gell-session/event/activate');
 
 const websocket = require('../domain/websocket');
+const revoke = require('../event/revoke');
 
 exports.__metadata = {
 	triggers: {
 		effect: {
 			params: {
 				connectionId: 'string',
+				// concurrentStrategy: {
+				// 	type: 'string',
+				// 	optional: true
+				// }
 			},
 			context: {
-				browser_: 'state'
+				browser_: 'state',
+			},
+			transaction: 'JOIN'
+		},
+		action: {
+			params: {
+				// concurrentStrategy: {
+				// 	type: 'string',
+				// 	optional: true
+				// }
+			},
+			context: {
+				websocket_: 'state',
+				browser_: 'state',
 			},
 			transaction: 'JOIN'
 		}
@@ -25,87 +43,89 @@ exports.__metadata = {
 /**
  * Implements the "keep existing" strategy for dealing with multiple concurrent sessions
  */
-async function concurrentStrategy_keepExisting(new_, $existing, deps) {
-	assert(new_, 'new_ WEBSOCKET session required');
-	assert($existing, '$existing session stream required');
-	assert(deps, 'deps is required');
-
-	const { logger } = await deps.resolve('logger');
+async function concurrentStrategy_keepExisting(new_, $existing, $txn, deps) {
+	const { logger } = deps.resolve('logger');
 
 	const existing$ = (await $existing.next()).value;
 	if (existing$) {
 		logger.warn(`existing websocket session exists (userId=${existing$.userId}); multiple browser windows?`);
 
-		new_.set("authorized", false);
+		await revoke.effect({
+			context: {
+				websocket_: new_,
+				$txn
+			},
+			deps
+		});
+
+		return false;
 	}
-	else new_.set("authorized", true);
+	
+	return true;
 }
 
-async function* revoke(deps) {
-	async function doRevoke(ws$) {
-		const { store } = await deps.resolve('store');
-
-		const _ws = websocket.materialize(ws$);
-		_ws.set('authorized', false);
-
-		const updates = new State();
-		updates.set('id', ws$.id, 'key');
-		updates.set('type', ws$.type, 'key');
-		updates.set('authorized', false, 'put');
-
-		await store.update(updates);
-
-		/*
-		// NOTE: can't use $broadcaster here as it sends out to active websocket connection
-		let message = { runtime: 'ws', state: _ws.snapshot(ws$.userId) };
-		let params = { ConnectionId: _ws.id, Data: JSON.stringify(message) };
-		return apiGateway.send(new PostToConnectionCommand(params))
-			.catch(e => {
-				logger.error(`couldnt broadcast to user (id=${ws$.userId})`);
-				logger.error(e.stack);
-			})
-			;
-		return $messageSender.next({ });
-		*/
-	}
-
-	let item = yield;
-
-	while (true) {
-		item = yield doRevoke(item);
-	}
-}
-
-async function concurrentStrategy_revokeActive(new_, $existing, deps) {
-	await drain($existing, revoke(deps));
-
-	new_.set("authorized", true);
+async function concurrentStrategy_revokeActive($existing, $txn, deps) {
+	return stream($existing).map(ws$ => {
+		return revoke.effect({
+			context: {
+				websocket_: websocket.materialize(ws$),
+				$txn
+			},
+			deps
+		});
+	})
+	.sink(arraySink())
+	;
 }
 
 /**
- * WIP: other attributes to set
- * 	- activeTs?
- * 		- call activate?
- * 	- user
+ * NOTE: previous implementations checked to see if the browser session is "new" before authorizing
+ * 	- this is to support unauthorized websocket connections (i.e. on public pages)
+ * 	- callers should make this check
+ * 	- or you could argue that the browser shouldn't send the authorize message until the user logs in
+ * 
+ * @param {*} websocket_ 
+ * @param {*} browser_ 
+ * @param {*} concurrentStrategy 
+ * @param {*} $txn 
+ * @param {*} deps 
  */
-async function doAuthorize(websocket_, browser_, $txn, deps) {
-	const { userId } = browser_.snapshotPartial(['userId']);
+async function doAuthorize(websocket_, browser_, concurrentStrategy, $txn, deps) {
+	const userId = browser_.snapshotAttribute('userId');
 	assert(userId, `browser session not associated with user`);
 
-	websocket_.set('userId', userId);
-	websocket_.set('status', 'AUTHORIZED');
-	websocket_.set('updatedTs', Date.now());
-	websocket_.remove('ttl');
+	const { logger, store } = deps.resolve('logger', 'store');
 
-	await activate.effect({
-		context: {
-			session_: websocket_
-		},
-		deps
-	});
+	let shouldAuthorize = true;
+	if (concurrentStrategy) {
+		logger.info(`applying websocket concurency strategy (name=${concurrentStrategy})`);
 
-	// $txn.next({ name: 'websocket.authorize' });
-	$txn.next({ operation: 'put', item: websocket_ });
+		const $existing = store.query('sessions.active.user', { type: websocket.TYPE, userId });
+	
+		if (concurrentStrategy === 'REVOKE')
+			await concurrentStrategy_revokeActive($existing, $txn, deps);
+		else if (concurrentStrategy === 'KEEP_EXISTING') {
+			shouldAuthorize = await concurrentStrategy_keepExisting(websocket_, $existing, $txn, deps);
+		}
+		else throw new Error(`concurrent strategy (name=${concurrentStrategy}) not supported`);
+	}
+
+	if (shouldAuthorize) {
+		websocket_.set('userId', userId);
+		websocket_.set('status', 'AUTHORIZED');
+		websocket_.set('updatedTs', Date.now());
+		websocket_.remove('ttl');
+	
+		await activate.effect({
+			context: {
+				session_: websocket_
+			},
+			deps
+		});
+	
+		// $txn.next({ name: 'websocket.authorize' });
+		$txn.next({ operation: 'put', item: websocket_ });
+	}
 }
 
 /**
@@ -126,7 +146,7 @@ exports.effect = async function(event) {
 
 	const { logger, store } = deps.resolve('logger', 'store');
 
-	const { connectionId: id } = params;
+	const { connectionId: id, concurrentStrategy } = params;
 
 	logger.info(`authorizing connection (id='${id}')`);
 
@@ -134,10 +154,11 @@ exports.effect = async function(event) {
 	assert(existing$, `no existing websocket session (connectionId=${id})`);
 
 	const websocket_ = websocket.materialize(existing$);
+	websocket_.set('context', params.context);
 
 	const { browser_, $txn } = context;
 
-	await doAuthorize(websocket_, browser_, $txn, deps);
+	await doAuthorize(websocket_, browser_, concurrentStrategy, $txn, deps);
 
 	return websocket_;
 }
@@ -166,47 +187,23 @@ exports.effect = async function(event) {
  * @returns 
  */
 exports.action = async function(event) {
-	const { params={}, deps, context } = event;
+	const { params={}, context={}, deps, } = event;
 
 	const { logger, store } = deps.resolve('logger', 'store');
 
-	const { connectionId: id, session } = context;
+	const { connectionId: id, browser_, $txn } = context;
 	assert(id, 'connectionId is required');
-	assert(session, 'session is required');
+	assert(browser_, 'browser_ is required');
 
 	logger.info(`authorizing connection (id='${id}')`);
 
-	// WIP: not sure why isNew is being checked here
-	const { userId, isNew } = session.snapshotPartial(['userId', 'isNew'], 'server');
-	if (userId && !isNew) {
-		const existing$ = await store.lookup({ type: 'WEB#WEBSOCKET', id });
-		assert(existing$, `no existing websocket session (connectionId=${id})`);
-	
-		const websocket_ = websocket.materialize(existing$);
-		websocket_.set('userId', userId);
-		websocket_.set('context', params.context);
-		websocket_.set('updatedTs', Date.now());
+	const existing$ = await store.lookup({ type: 'WEB#WEBSOCKET', id });
+	assert(existing$, `no existing websocket session (connectionId=${id})`);
 
-		const { concurrentStrategy } = params;
+	const websocket_ = websocket.materialize(existing$);
+	websocket_.set('context', params.context);
 
-		if (concurrentStrategy) {
-			const $existing = _.get(event, 'context.$existing');
-			assert($existing, 'must provide stream of existing WEBSOCKET sessions');
+	await doAuthorize(websocket_, browser_, params.concurrentStrategy, $txn, deps);
 
-			if (concurrentStrategy === 'REVOKE')
-				await concurrentStrategy_revokeActive(websocket_, $existing, deps);
-			else if (concurrentStrategy === 'KEEP_EXISTING')
-				await concurrentStrategy_keepExisting(websocket_, $existing, deps)
-			else throw new Error(`concurrent strategy (name=${concurrentStrategy}) not supported`);
-		}
-		else websocket_.set('authorized', true);
-
-		// WIP: this should be an update
-		await store.save(websocket_);
-
-		return websocket_;
-	}
-
-	// WIP: how are errors sent to the client?
-	throw new Error('authorization failed; session is anonymous');
+	return websocket_;
 }

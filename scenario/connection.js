@@ -1,3 +1,5 @@
+const assert = require('assert');
+
 const { v4: uuid } = require('uuid');
 
 const { State } = require('gell');
@@ -6,7 +8,9 @@ const connect = require('../event/connect');
 const authorize = require('../event/authorize');
 const disconnect = require('../event/disconnect');
 
-module.exports = function* scenario($actions, deps) {
+module.exports = function* scenario(browser_, $actions, deps) {
+	assert(browser_, 'browser_ is required');
+
 	const scenario = new State();
 
 	const { store } = deps.resolve('store');
@@ -25,22 +29,22 @@ module.exports = function* scenario($actions, deps) {
 			},
 			context: { $txn }
 		}
-		const _connection = connect.effect(connectEvent).finally(z => $txn.return().value);
+		let _connection = connect.effect(connectEvent).finally(z => $txn.return().value);
 		yield _connection;
 
-		const session = new State();
-		session.set('isNew', false);
-		session.set('userId', 'setme');
-
+		$txn = store.write();
 		yield authorize.action({
 			deps,
 			params: {
 			},
 			context: {
 				connectionId,
-				session
+				browser_,
+				$txn
 			}
-		});
+		})
+		.finally(z => $txn.return().value);
+		;
 
 		yield* $actions;
 	} finally {

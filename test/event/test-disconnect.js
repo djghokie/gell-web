@@ -12,10 +12,12 @@ describe('disconnect events', function() {
 
 	beforeEach(async function() {
 		const [$sessionAuthority] = init(sessionAuthority());
+		browser_ = $sessionAuthority.next({ token: 'unittest' }).value;
+
 
 		const deps = this.deps.branch({ $sessionAuthority })
 
-		const [$c] = init(connection([].values(), deps));
+		const [$c] = init(connection(browser_, [].values(), deps));
 		$connection = $c;
 
 		ws_ = await $connection.next().value;
