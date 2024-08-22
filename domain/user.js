@@ -1,12 +1,14 @@
-/**
- * Represents a user of a web application, distinguished from a person or identity
- */
-
 const javascript = require('gell-domain/binding/javascript');
 const session = require('gell-session/domain/session');
 
 const TYPE = "WEB#USER";
 
+// const format = require('gell/state/format');
+// const identity = require('gell-org/identity/attribute');
+
+/**
+ * Represents a user of a web application, distinguished from a person or identity
+ */
 const model = {
 	extends: [session.model],
 
@@ -29,9 +31,20 @@ const model = {
 			type: 'text',
 			description: 'general notes field'
 		},
-		suspendReason: 'string'
+		suspendReason: 'string',
+		activeSessions: 'complex'
 	}
 }
+
+/*
+function materialize(user$={}) {
+	const user_ = javascript.materialize(user$, model);
+
+	identity.hashedPassword(user_);
+
+	return user_;
+}
+*/
 
 module.exports = {
 	TYPE,
