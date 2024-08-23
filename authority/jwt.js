@@ -80,10 +80,7 @@ module.exports = function* authority(issuer) {
 		/**
 		 * Associate the user with the session; changes must be persisted
 		 * 
-		 * WIP
-		 * 	- could be authorize sequence
-		 * 
-		 * @param {*} user 
+		 * @deprecated - use authorize event
 		 */
 		session.assume = user => {
 			session.set('userId', user.get('id'));
