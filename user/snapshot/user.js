@@ -1,5 +1,6 @@
 const assert = require('assert');
 const _ = require('lodash');
+const keys = require('when/keys');
 
 const lookup = require('gell-session/snapshot/lookup');
 
@@ -72,8 +73,13 @@ exports.api = async function(event) {
     user$.node = node$;
     */
 
-    const sessions$ = await sessionStore.drain('sessions.active.user', { userId: user$.id });
-    user$.activeSessions = _.keyBy(sessions$, s => s.type);
+    const associations = await keys.all({
+        roles: sessionStore.drain('roles.user', { userId: user$.id }),
+        activeSessions: sessionStore.drain('sessions.active.user', { userId: user$.id })
+    });
+
+    user$.roles = associations.roles;
+    user$.activeSessions = _.keyBy(associations.activeSessions, s => s.type);
 
     return user.materialize(user$);
 }

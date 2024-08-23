@@ -16,7 +16,7 @@ const model = {
 		type: {
 			default: TYPE
 		},
-		roles: {  // WIP: roles may someday be a separate domain (session)
+		roles: {
 			type: 'set'
 		},
 		email: 'email',
