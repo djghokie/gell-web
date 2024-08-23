@@ -9,9 +9,6 @@ const user = require('../../domain/user');
 /**
  * Returns user detail information
  * 
- * WIP: this was directly copied from ei-ui/lib/api/member
- * 	- used to provide recent activity data
- * 
  * WIP: need to perform authorization
  * 	- not just by role (nodeadmin, operator, etc)
  * 	- allow access to own data
@@ -38,10 +35,12 @@ async function doLookup(id, deps) {
                 type: user.TYPE,
                 id
             },
-            failIfNotFound: true
+            // failIfNotFound: true
         },
         deps
     });
+
+    if (!user$) return;
     
     /**
      * WIP: associate the org node with the user

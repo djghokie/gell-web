@@ -2,33 +2,16 @@ const assert = require('assert');
 
 const { State } = require("gell");
 
-const lookup = require('gell-session/snapshot/lookup');
-
-const user = require('../domain/user');
+const user = require('./snapshot/user');
 
 module.exports = function* userIndex(deps) {
-	const { logger } = deps.resolve('logger');
-
 	async function lookupUser(userId) {
-		const user_ = await lookup.effect({
+		return user.effect({
 			params: {
-				key: {
-					type: user.TYPE,
-					id: userId
-				},
-				materialize: true,
-			},
-			context: {
-				materializeF: user.materialize
+				id: userId
 			},
 			deps
 		});
-
-		// WIP: look up roles
-		// user.set('roles', isAuthorized ? ['driver'] : ['public']);
-		user_.set('roles', []);
-
-		return user_;
 	}
 
 	const config = new State();
