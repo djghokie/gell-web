@@ -1,8 +1,6 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const activate = require('gell-session/event/activate');
-
 const role = require('../../domain/role');
 
 /**
