@@ -17,6 +17,9 @@ exports.__metadata = {
  *  - this is in the wrong location
  * 	- could eventually be a general authorize session event
  * 
+ * WIP: this should probably take in WEB#IDENTITY instead of userId
+ * 	- can do this once username/password authentication is done with identities
+ * 
  * @param {*} event 
  */
 exports.effect = async function(event) {

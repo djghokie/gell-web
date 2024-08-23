@@ -91,7 +91,7 @@ async function concurrentStrategy_revokeActive($existing, $txn, deps) {
  * @param {*} deps 
  */
 async function doAuthorize(websocket_, browser_, concurrentStrategy, $txn, deps) {
-	const userId = browser_.snapshotAttribute('userId');
+	const { userId, user } = browser_.snapshotPartial(['userId', 'user']);
 	assert(userId, `browser session not associated with user`);
 
 	const { logger, store } = deps.resolve('logger', 'store');
@@ -112,6 +112,7 @@ async function doAuthorize(websocket_, browser_, concurrentStrategy, $txn, deps)
 
 	if (shouldAuthorize) {
 		websocket_.set('userId', userId);
+		websocket_.set('user', user);
 		websocket_.set('status', 'AUTHORIZED');
 		websocket_.set('updatedTs', Date.now());
 		websocket_.remove('ttl');
@@ -178,8 +179,6 @@ exports.effect = async function(event) {
  * 		- this must be a stream of existing WEBSOCKET sessions with the following characteristics
  * 			- authorized
  * 			- active
- * 
- * WIP: use transaction
  * 
  * WIP: is this ever really an action or always an effect?
  * 
