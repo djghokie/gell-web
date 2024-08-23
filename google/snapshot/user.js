@@ -4,7 +4,7 @@ const _ = require('lodash');
 const lookup = require('gell-session/snapshot/lookup');
 
 const identity = require('../../identity/domain/identity');
-const user = require('../../domain/user');
+const userLookup = require('../../user/snapshot/user');
 
 exports.__metadata = {
     name: 'google.user',
@@ -41,25 +41,10 @@ exports.effect = async function(event) {
     });
 
     if (identity$) {
-        const user_ = await lookup.effect({
-            params: {
-                key: {
-                    type: user.TYPE,
-                    id: identity$.userId
-                },
-                materialize: true,
-            },
-            context: {
-                materializeF: user.materialize
-            },
+        return userLookup.effect({
+            params: { id: identity$.userId },
             deps
         });
-
-        // WIP: look up roles
-        // user.set('roles', isAuthorized ? ['driver'] : ['public']);
-        user_.set('roles', []);
-
-        return user_;
     }
     else logger.warn(`unknown Google (id=${googleId})`);
 

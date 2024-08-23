@@ -29,32 +29,8 @@ const __metadata = {
 }
 exports.__metadata = __metadata;
 
-exports.effect = async function(event) {
-    const { context={}, deps } = event;
-
-    const { logger } = deps.resolve('logger');
-
-    logger.info('executing effect (name="user")');
-
-    throw new Error('NYI');
-}
-
-exports.api = async function(event) {
-	const { caller, params={}, deps } = event;
-	const { userId, primaryRole } = caller.snapshot();
-	const id = params.id || userId;
-
-	const { logger, orgStore, sessionStore } = deps.resolve('logger', 'sessionStore');
-
-    logger.info(`executing api (name="user") as role (name=${primaryRole})`);
-
-	if (userId !== id) {
-		if (!__metadata.triggers.api.roles.find(r => r === primaryRole)) {
-			const e = new Error(`unauthorized (role=${primaryRole})`);
-			e.status = 403;
-			throw e;
-		}
-	}
+async function doLookup(id, deps) {
+	const { store } = deps.resolve('store');
 
 	const user$ = await lookup.effect({
         params: {
@@ -74,12 +50,42 @@ exports.api = async function(event) {
     */
 
     const associations = await keys.all({
-        roles: sessionStore.drain('roles.user', { userId: user$.id }),
-        activeSessions: sessionStore.drain('sessions.active.user', { userId: user$.id })
+        roles: store.drain('roles.user', { userId: user$.id }),
+        activeSessions: store.drain('sessions.active.user', { userId: user$.id })
     });
 
-    user$.roles = associations.roles;
+    user$.roles = associations.roles.map(r => r.roleId);
     user$.activeSessions = _.keyBy(associations.activeSessions, s => s.type);
 
     return user.materialize(user$);
+}
+
+exports.effect = async function(event) {
+	const { params={}, deps } = event;
+
+    const { logger } = deps.resolve('logger');
+
+    logger.info('executing effect (name="user")');
+
+    return doLookup(params.id, deps);
+}
+
+exports.api = async function(event) {
+	const { caller, params={}, deps } = event;
+	const { userId, primaryRole } = caller.snapshot();
+	const id = params.id || userId;
+
+	const { logger } = deps.resolve('logger');
+
+    logger.info(`executing api (name="user") as role (name=${primaryRole})`);
+
+	if (userId !== id) {
+		if (!__metadata.triggers.api.roles.find(r => r === primaryRole)) {
+			const e = new Error(`unauthorized (role=${primaryRole})`);
+			e.status = 403;
+			throw e;
+		}
+	}
+
+    return doLookup(id, deps);
 }
