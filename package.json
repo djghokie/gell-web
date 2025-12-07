@@ -1,6 +1,6 @@
 {
   "name": "gell-web",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "gell-based approach to working with browser applications",
   "main": "index.js",
   "scripts": {
