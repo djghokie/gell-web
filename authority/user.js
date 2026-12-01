@@ -1,6 +1,6 @@
 const { State } = require('gell');
 
-const { materialize } = require('../domain/user');
+const { materialize } = require('gell-user/domain/user');
 
 /**
  * WIP: idea here is that you have some authority that can create new users

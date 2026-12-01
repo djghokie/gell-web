@@ -2,7 +2,7 @@ const assert = require('assert');
 const _ = require('lodash');
 
 const login = require('../../event/login');
-const user = require('../../domain/user');
+const user = require('gell-user/domain/user');
 const browser = require('../../domain/browser');
 
 describe('login event', function() {

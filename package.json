@@ -17,6 +17,7 @@
     "gell-domain": "^1.1.2",
     "gell-session": "^1.12.0",
     "gell-state": "^1.0.0",
+    "gell-user": "file:../gell-user",
     "lodash": "^4.18.1",
     "njwt": "^2.0.1",
     "uuid": "^14.0.3"

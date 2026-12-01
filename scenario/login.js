@@ -1,7 +1,7 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const user = require('../domain/user')
+const user = require('gell-user/domain/user')
 const logout = require('../event/logout')
 
 module.exports = async function* login(userName, deps) {

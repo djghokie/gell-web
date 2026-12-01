@@ -4,12 +4,22 @@ const session = require('gell-session/domain/session');
 const TYPE = "WEB#BROWSER";
 
 const model = {
+	name: TYPE,
 	extends: [session.model],
 
 	attributes: {
 		type: {
+			type: 'string',
 			default: TYPE
 		},
+		role: {
+			type: 'string',
+			description: 'authorizes BROWSER session for a particular role'
+		},
+		tenantId: {
+			type: 'string',
+			description: 'TENANT selected by the BROWSER session; role is the USER\'s role in it'
+		}
 	}
 }
 
