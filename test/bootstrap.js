@@ -1,36 +1,43 @@
 process.env.DYNAMODB_PREFIX = 'local';
 
-const runtime = require('gell-runtime/mocha');
-
+const { default: DependencyContainer } = require('gell-dependency/container');
 const Store = require('gell-aws-dynamodb/mock/store');
-const queryWrapper = require('gell-aws-dynamodb/query-wrapper');
-const operationWrapper = require('gell-aws-dynamodb/operation-wrapper');
+const { compile } = require('gell-domain/type/compiler');
 
-const activeQueries = queryWrapper.ut(require('gell-session/dynamodb/active/queries'));
-const sessionOperations = operationWrapper.ut(require('gell-session/dynamodb/operations'));
+const operations = require('gell-session/dynamodb/operations');
+const queries = require('gell-session/dynamodb/queries');
 
 exports.mochaGlobalSetup = z => {}
 
 exports.mochaGlobalTeardown = z => {}
 
-function setupContext(...args) {
-	const store = new Store();
-	Object.assign(store.namedQueries,
-		activeQueries,
-	);
-	store.writeOptions.namedOperations = sessionOperations;
+function beforeAll() {
+	const logger = { info() {}, debug() {}, warn() {}, error() {} };
+
+	this.logger = logger;
+
+	this.deps = new DependencyContainer({
+		logger,
+		TYPES: compile(),
+	});
+
+	this.event = params => ({ source: {}, context: {}, params, deps: this.deps });
+}
+
+function setupContext() {
+	this.deps = this.deps.branch();
+
+	const store = new Store('id', undefined, this.deps);
+	store.operations.registerModule(operations);
+	store.queries.registerModule(queries);
 
 	this.store = store;
 
-	this.deps = this.deps.branch({
-		sessionStore: store
-	});
-
-	this.deps.alias('sessionStore', 'store');
+	this.deps.define('store', store);
+	this.deps.define('sessionStore', store);
 }
 
 exports.mochaHooks = {
-	beforeAll: [runtime.beforeAll],
-
+	beforeAll: [beforeAll],
 	beforeEach: [setupContext]
 }

@@ -1,17 +1,12 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const validate = require('gell-session/validate');
-
 const user = require('../../domain/user');
 
 exports.action = async function(event) {
-	validate.basic(event);
 }
 
 exports.seed = async function(event) {
-	validate.basic(event);
-
 	const { deps } = event;
 	const store = deps.resolveSingle('store');
 
