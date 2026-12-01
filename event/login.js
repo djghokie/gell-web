@@ -28,7 +28,7 @@ exports.effect = async function(event) {
 	assert(session, 'no session associated with event');
 	assert(deps, 'no dependencies associated with event');
 
-	const { sessionStore } = await deps.resolve('sessionStore');
+	const { store } = await deps.resolve('store');
 
 	const { id: userId, userName } = user.snapshot();
 
@@ -57,7 +57,7 @@ exports.effect = async function(event) {
 	const context = _.get(event, 'params.context');
 	if (context) materialize.all(context, login_);
 
-	await sessionStore.save(login_);
+	await store.save(login_);
 
 	return login_;
 }

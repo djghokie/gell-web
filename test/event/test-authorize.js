@@ -68,7 +68,7 @@ describe('authorize event', function() {
 			await authorize.effect(event);
 			await $txn.return().value;
 
-			const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+			const ws$ = await this.store.lookup({ type: 'WEB#WEBSOCKET', id: ws_.id });
 
 			assert.strictEqual(ws$.id, ws_.id);
 			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
@@ -106,7 +106,7 @@ describe('authorize event', function() {
 			await authorize.action(event);
 			await $txn.return().value;
 
-			const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+			const ws$ = await this.store.lookup({ type: 'WEB#WEBSOCKET', id: ws_.id });
 
 			assert.strictEqual(ws$.id, ws_.id);
 			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
@@ -121,7 +121,7 @@ describe('authorize event', function() {
 			await authorize.action(event);
 			await $txn.return().value;
 
-			const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+			const ws$ = await this.store.lookup({ type: 'WEB#WEBSOCKET', id: ws_.id });
 
 			assert(ws$);
 			assert.deepStrictEqual(ws$.context, { message: 'gello!' });
@@ -164,7 +164,7 @@ describe('authorize event', function() {
 				await authorize.action(event);
 				await $txn.return().value;
 
-				const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+				const ws$ = await this.store.lookup({ type: 'WEB#WEBSOCKET', id: ws_.id });
 	
 				assert.strictEqual(ws$.status, 'AUTHORIZED');
 			})

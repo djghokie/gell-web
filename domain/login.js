@@ -1,25 +1,27 @@
-/**
- * LOGIN sessions represent user logging in
- */
-
 const session = require('gell-session/domain/session');
+const javascript = require('gell-domain/binding/javascript');
 
-/**
- * Materialize LOGIN session State
- * 
- * @param {*} login$ 
- * @returns 
- */
-function materialize(login$={}) {
-	const session_ = session.materialize(login$);
-	session_.set('realm', 'WEB');
-	session_.set('type', 'WEB#LOGIN');
-	session_.set('persona', login$.persona);
-	session_.set('activeTs', login$.activeTs);
+const TYPE = "WEB#LOGIN";
 
-	return session_;
+const model = {
+    extends: [session.model],
+    description: "represent user logging in",
+    attributes: {
+        type: {
+            type: 'string',
+            default: TYPE
+        },
+        realm: {
+            type: 'string',
+            default: 'WEB'
+        }
+    }
 }
 
 module.exports = {
-	materialize
+    TYPE,
+    model,
+
+    materialize: session$ => javascript.materialize(session$, model)
 }
+

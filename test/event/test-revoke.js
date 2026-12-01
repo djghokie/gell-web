@@ -48,7 +48,7 @@ describe('revoke websocket session', function() {
 			await revoke.action(event);
 			await $txn.return().value;
 
-			const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+			const ws$ = await this.store.lookup({ type: 'WEB#WEBSOCKET', id: ws_.id });
 
 			assert.strictEqual(ws$.id, ws_.id);
 			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');
@@ -75,7 +75,7 @@ describe('revoke websocket session', function() {
 			await revoke.action(event);
 			await $txn.return().value;
 
-			const ws$ = await this.store.lookup({ type: 'WEBSOCKET', id: ws_.id });
+			const ws$ = await this.store.lookup({ type: 'WEB#WEBSOCKET', id: ws_.id });
 
 			assert.strictEqual(ws$.id, ws_.id);
 			assert.strictEqual(ws$.type, 'WEB#WEBSOCKET');

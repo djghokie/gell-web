@@ -10,9 +10,9 @@ const model = {
 		type: {
 			default: TYPE
 		},
-		authorized: 'boolean',
+		authorized: 'boolean',  // WIP: this is probably redundant; can use status, activeTs, userId attributes
 		role: 'string',
-		context: 'complex',
+		context: 'object',
 	}
 }
 

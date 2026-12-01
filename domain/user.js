@@ -3,9 +3,6 @@ const session = require('gell-session/domain/session');
 
 const TYPE = "WEB#USER";
 
-// const format = require('gell/state/format');
-// const identity = require('gell-org/identity/attribute');
-
 /**
  * Represents a user of a web application, distinguished from a person or identity
  */
@@ -35,16 +32,6 @@ const model = {
 		activeSessions: 'complex'
 	}
 }
-
-/*
-function materialize(user$={}) {
-	const user_ = javascript.materialize(user$, model);
-
-	identity.hashedPassword(user_);
-
-	return user_;
-}
-*/
 
 module.exports = {
 	TYPE,

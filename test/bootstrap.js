@@ -14,8 +14,6 @@ exports.mochaGlobalTeardown = z => {}
 function beforeAll() {
 	const logger = { info() {}, debug() {}, warn() {}, error() {} };
 
-	this.logger = logger;
-
 	this.deps = new DependencyContainer({
 		logger,
 		TYPES: compile(),
@@ -25,16 +23,13 @@ function beforeAll() {
 }
 
 function setupContext() {
-	this.deps = this.deps.branch();
-
-	const store = new Store('id', undefined, this.deps);
+	const store = new Store('id', 'type', this.deps);
 	store.operations.registerModule(operations);
 	store.queries.registerModule(queries);
 
 	this.store = store;
 
-	this.deps.define('store', store);
-	this.deps.define('sessionStore', store);
+	this.deps = this.deps.branch({ store });
 }
 
 exports.mochaHooks = {
