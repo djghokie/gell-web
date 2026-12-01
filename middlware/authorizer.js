@@ -45,7 +45,7 @@ module.exports = function* apiAuthorizer(allowedRoles) {
 		 * the responsibility of this authorizer
 		 */
 		if (isAuthorized) {
-			context.user = await $userIndex.next({ id: session.get('userId') }).value;
+			context.user = await $userIndex.next({ id: session.snapshotAttribute('userId') }).value;
 	
 			return context;
 		}

@@ -1,72 +1,50 @@
 const assert = require('assert');
+const _ = require('lodash');
 
-const drain = require('gell/stream/drain');
+const end = require('gell-session/event/end');
 
-const logout = require('./logout');
+const login = require('../domain/login');
 
-function* logoutSink(deps) {
-	let key$ = yield;
-
-	async function doLogout(key$) {
-		try {
-			const logoutEvent = {
-				deps,
-				source: {
-					params: {
-						sessionKey: key$
-					}
-				}
-			}
-
-			await logout.effect(logoutEvent);
-		} catch (e) {
-			console.error(e);
+exports.__metadata = {
+	name: 'logout.all',
+	description: 'ends all active LOGIN sessions of a user',
+	triggers: {
+		effect: {
+			params: {
+				userId: 'string'
+			},
+			transaction: 'JOIN'
 		}
-	}
-
-	while (true) {
-		key$ = yield doLogout(key$);
 	}
 }
 
-exports.effect = async function(event) {
-	assert(event, 'event is required');
-	
-	const { deps, $active } = event;
-	assert(deps, 'deps is required');
-	assert($active, '$active stream is required');
+async function doLogoutAll(userId, $txn, deps) {
+	const { logger, store } = deps.resolve('logger', 'store');
 
-	await drain($active, logoutSink(deps));
-	
-	// const key = _.get(event, 'source.params.sessionKey');
-	// assert(key, 'session key is required');
+	assert(userId, 'userId is required');
 
-	/*
-	const { sessionStore } = await deps.resolve('sessionStore');
+	const active$ = await store.drain('sessions.active.user', { type: login.TYPE, userId });
 
-	const login$ = await sessionStore.lookup(key);
+	logger.info(`ending active LOGIN sessions (userId=${userId}; count=${active$.length})`);
 
-	if (login$) {
-		const login_ = login.materialize(login);
-
-		const endedTs = Date.now();
-	
-		login_.set('endedTs', endedTs);
-
-		const updates_ = new State();
-		Object.keys(key).forEach(k => updates_.set(k, key[k], "key"));
-		updates_.set('updatedTs', endedTs, 'put');
-		updates_.set('endedTs', endedTs, 'put');
-		updates_.set('activeTs', true, 'delete');
-	
-		await sessionStore.update(updates_);
-	
-		return login_;
+	const ended_ = [];
+	for (const login$ of active$) {
+		ended_.push(await end.effect({
+			context: {
+				session_: login.materialize(login$),
+				$txn
+			},
+			deps
+		}));
 	}
 
-	assert.fail(`no LOGIN session (key=${JSON.stringify(key)}) found`);
-	// const sessions = await sessionStore.active({ type: 'LOGIN', userId });
+	return ended_;
+}
 
-	// await Promise.all(sessions.map(s => end(materialize(s), deps)));
-	*/
+exports.effect = async function({ params={}, context={}, deps }) {
+	const { logger } = deps.resolve('logger');
+
+	logger.info('executing effect (name="logout.all")');
+
+	return doLogoutAll(params.userId, context.$txn, deps);
 }

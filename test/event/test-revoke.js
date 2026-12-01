@@ -22,7 +22,7 @@ describe('revoke websocket session', function() {
         $txn = this.store.write();
 		event = {
             params: {
-                websocketId: ws_.get('id')
+                websocketId: ws_.snapshotAttribute('id')
             },
             context: {
                 $txn

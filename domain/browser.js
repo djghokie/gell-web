@@ -22,7 +22,7 @@ class BrowserSession extends session.Session {
 	}
 
 	get isNew() {
-		return this.get('isNew', 'server');
+		return this.snapshotAttribute('isNew', 'server');
 	}
 	
 }

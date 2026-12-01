@@ -1,32 +1,32 @@
-const assert = require('assert');
-
-const { State } = require('gell');
+const { default: State } = require('gell-state');
 
 const websocket = require('../domain/websocket');
 
-exports.action = async function(event) {
-	assert(event, 'event is required');
+exports.__metadata = {
+	name: 'websocket.ping',
+	description: 'returns server time for a WEBSOCKET connection',
+	triggers: {
+		action: {
+			params: {
+				connectionId: {
+					type: 'string',
+					optional: true
+				}
+			}
+		}
+	}
+}
 
-	const { connectionId, deps } = event;
+exports.action = async function({ params={}, deps }) {
+	const { logger } = deps.resolve('logger');
 
-	const { logger, store, $sessionAuthority } = await deps.resolve('logger', 'store');
+	logger.info('executing action (name="websocket.ping")');
 
-	logger.info(`websocket connection (id=${connectionId}) pinging`);
+	const { connectionId } = params;
 
-	/**
-	 * WIP: event should have attributes for session
-	 * 	- and possibly user
-	 */
+	const ping_ = new State();
+	ping_.set('serverTime', Date.now());
+	ping_.set('session', websocket.materialize({ id: connectionId }));
 
-	// const ws$ = await store.lookup({ id: connectionId, realm: "WEB", type: "WEBSOCKET" });
-
-	/**
-	 * WIP: this is temporary
-	 */
-
-	let state_ = new State();
-	state_.set('serverTime', Date.now());
-	state_.set('session', websocket.materialize({ id: connectionId }));
-
-	return state_;
+	return ping_;
 }

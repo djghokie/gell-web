@@ -1,40 +1,47 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const endLogin = require('../../event/logout');
+const logout = require('../../event/logout');
+const login = require('../../domain/login');
 
-const loginScenario = require('../../scenario/login');
-
-// WIP: fix this
-describe.skip('logout event', function() {
-	let event, login_;
+describe('logout event', function() {
+	let event, login_, $txn;
 
 	beforeEach(async function() {
-		const $login = loginScenario('test', this.deps);
-		
-		login_ = (await $login.next()).value;
-		assert(login_);
+		login_ = login.materialize({ userId: 'test', activeTs: Date.now() });
+		await this.store.save(login_);
+
+		$txn = this.store.write();
 
 		event = {
+			params: {
+				id: login_.id
+			},
+			context: {
+				$txn
+			},
 			deps: this.deps
 		}
 	})
 
 	describe('effect', function() {
-		let sessionKey;
+		it('returns ended LOGIN session', async function() {
+			const ended_ = await logout.effect(event);
+			await $txn.return().value;
 
-		beforeEach(function() {
-			sessionKey = { id: login_.id };
+			const login$ = ended_.snapshot();
 
-			_.set(event, 'params.sessionKey', sessionKey);
+			assert(login$.endedTs);
+			assert.strictEqual(login$.status, 'ENDED');
+			assert(_.isUndefined(login$.activeTs));
 		})
 
-		it('returns ended LOGIN session', async function() {
-			const login_ = await endLogin.effect(event);
+		it('saves ended LOGIN session', async function() {
+			await logout.effect(event);
+			await $txn.return().value;
 
-			assert(login_);
+			const login$ = await this.store.lookup({ type: login.TYPE, id: login_.id });
 
-			const login$ = login_.snapshot();
 			assert(login$.endedTs);
 			assert(_.isUndefined(login$.activeTs));
 		})
@@ -42,18 +49,21 @@ describe.skip('logout event', function() {
 		it('updates ttl', async function() {
 			event.params.ttl = 100;
 
-			await endLogin.effect(event);
+			await logout.effect(event);
+			await $txn.return().value;
 
-			const login$ = await this.store.lookup({ id: login_.id, type: 'WEB#LOGIN' });
+			const login$ = await this.store.lookup({ type: login.TYPE, id: login_.id });
 
-			assert(login$);
 			assert.strictEqual(login$.ttl, 100);
 		})
 
 		it('does not fail if LOGIN session missing', async function() {
-			event.params.sessionKey = { id: 'foo' }
+			event.params.id = 'foo';
 
-			await endLogin.effect(event);
+			const ended_ = await logout.effect(event);
+			await $txn.return().value;
+
+			assert(_.isUndefined(ended_));
 		})
 	})
 })

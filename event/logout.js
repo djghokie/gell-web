@@ -1,51 +1,58 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const { State } = require('gell');
+const end = require('gell-session/event/end');
 
-const login = require('../domain/login')
+const login = require('../domain/login');
 
-/**
- * WIP: since this is an effect, login session should be passed in
- * 	- remove the lookup
- * 
- * WIP: eventually use transaction here instead of session store
- * 
- * @param {*} event 
- * @returns 
- */
-exports.effect = async function(event) {
-	assert(event, 'event is required');
-	
-	const { deps } = event;
-	assert(deps, 'deps is required');
-	
-	const key = _.get(event, 'params.sessionKey');
-	assert(key, 'session key is required');
+exports.__metadata = {
+	name: 'logout',
+	description: 'ends a LOGIN session',
+	triggers: {
+		effect: {
+			params: {
+				id: 'string',
+				ttl: {
+					type: 'integer',
+					optional: true
+				}
+			},
+			transaction: 'JOIN'
+		}
+	}
+}
 
-	const { logger, sessionStore } = await deps.resolve('logger', 'sessionStore');
+async function doLogout(id, ttl, $txn, deps) {
+	const { logger, store } = deps.resolve('logger', 'store');
 
-	const login$ = await sessionStore.lookup(key);
+	assert(id, 'id is required');
 
-	if (login$) {
-		const login_ = login.materialize(login$);
+	const login$ = await store.lookup({ type: login.TYPE, id });
 
-		const endedTs = Date.now();
-	
-		login_.set('endedTs', endedTs);
-		login_.remove('activeTs');
+	if (!login$) {
+		logger.warn(`no LOGIN session (id=${id}) found`);
 
-		const updates_ = new State();
-		Object.keys(key).forEach(k => updates_.set(k, key[k], "key"));
-		updates_.set('updatedTs', endedTs, 'put');
-		updates_.set('endedTs', endedTs, 'put');
-		updates_.set('activeTs', true, 'delete');
-		updates_.set('ttl', _.get(event, 'params.ttl'), 'put');
-	
-		await sessionStore.update(updates_);
-	
-		return login_;
+		return;
 	}
 
-	logger.warn(`no LOGIN session (key=${JSON.stringify(key)}) found`);
+	return end.effect({
+		params: {
+			ttl
+		},
+		context: {
+			session_: login.materialize(login$),
+			$txn
+		},
+		deps
+	});
+}
+
+exports.effect = async function({ params={}, context={}, deps }) {
+	const { logger } = deps.resolve('logger');
+
+	logger.info('executing effect (name="logout")');
+
+	const { id, ttl } = params;
+
+	return doLogout(id, ttl, context.$txn, deps);
 }

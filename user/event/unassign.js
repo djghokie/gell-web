@@ -3,57 +3,46 @@ const _ = require('lodash');
 
 const role = require('../../domain/role');
 
-/**
- * WIP: should validate roleId is defined in role catalog
- */
 exports.__metadata = {
-    name: 'role.unassign',
-    description: 'unassigns a role to a user',
-    triggers: {
-        effect: {},
-        action: {
-            params: {
-                userId: 'uuid',
-                roleId: 'string',
-            },
-            transaction: 'JOIN'
-        }
-    }
+	name: 'role.unassign',
+	description: 'unassigns a role from a user',
+	triggers: {
+		action: {
+			params: {
+				userId: 'uuid',
+				roleId: 'string'
+			},
+			transaction: 'JOIN'
+		}
+	}
 }
 
-exports.effect = async function(event) {
-    const { context={}, deps } = event;
+async function doUnassign(userId, roleId, $txn, deps) {
+	const { logger, store } = deps.resolve('logger', 'store');
 
-    const { logger } = deps.resolve('logger');
+	logger.info(`unassigning role (roleId=${roleId}) from user (id=${userId})`);
 
-    logger.info('executing effect (name="role.unassign")');
+	const assigned$ = await store.drain('roles.user', { userId });
+	const existing$ = assigned$.find(role$ => role$.roleId === roleId);
+	if (!existing$) throw new Error(`role (id=${roleId}) not assigned to user (id=${userId})`);
 
-    throw new Error('NYI');
+	const role_ = role.materialize(existing$);
+	if (!existing$.enabled) return role_;
+
+	role_.set('enabled', false);
+	role_.set('updatedTs', Date.now());
+
+	$txn.next({ operation: 'put', item: role_ });
+
+	return role_;
 }
 
-exports.action = async function(event) {
-    const { params={}, context={}, deps } = event;
+exports.action = async function({ params={}, context={}, deps }) {
+	const { logger } = deps.resolve('logger');
 
-    const { logger, store } = deps.resolve('logger', 'store');
+	logger.info('executing action (name="role.unassign")');
 
-    logger.info('executing action (name="role.unassign")');
+	const { userId, roleId } = params;
 
-    const { userId, roleId } = params;
-    const { $txn } = context;
- 
-    const assigned$ = await store.drain('roles.user', { userId });
-    const existing$ = assigned$.find(role$ => role$.roleId === roleId);
-    if (existing$) {
-        var role_ = role.materialize(existing$);
-
-        if (!existing$.enabled) return role_;
-        role_.set('enabled', false);
-        role_.set('updatedTs', Date.now());
-        
-        $txn.next({ operation: 'put', item: role_ })
-        
-        return role_;
-    }
-
-    throw new Error(`role (id=${roleId}) not assigned to user (id=${userId})`);
+	return doUnassign(userId, roleId, context.$txn, deps);
 }

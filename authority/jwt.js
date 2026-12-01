@@ -43,14 +43,14 @@ module.exports = function* authority(issuer) {
 
 		let session = new BrowserSession();
 		session.set('primaryRole', z => {
-			let roles = session.get('roles');
+			let roles = session.snapshotAttribute('roles');
 
 			if (roles) return typeof roles === 'string' ? roles : roles[0];
 		});
-		session.set('isAuthenticated', z => session.get('primaryRole') !== 'anonymous', 'server');
+		session.set('isAuthenticated', z => session.snapshotAttribute('primaryRole') !== 'anonymous', 'server');
 		session.set('iss', issuer.id, 'claims');
-		session.set('sub', z => session.get('userId'), 'claims');
-		session.set('sid', z => session.get('id'), 'claims');
+		session.set('sub', z => session.snapshotAttribute('userId'), 'claims');
+		session.set('sid', z => session.snapshotAttribute('id'), 'claims');
 
 		/**
 		 * WIP
@@ -83,8 +83,10 @@ module.exports = function* authority(issuer) {
 		 * @deprecated - use authorize event
 		 */
 		session.assume = user => {
-			session.set('userId', user.get('id'));
-			session.set('roles', user.get('roles'));
+			const { id, roles } = user.snapshotPartial(['id', 'roles']);
+
+			session.set('userId', id);
+			session.set('roles', roles);
 
 			// TODO: check for changing roles and set isModified if so
 		}

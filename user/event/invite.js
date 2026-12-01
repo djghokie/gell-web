@@ -3,20 +3,31 @@ const _ = require('lodash');
 
 const user = require('../../domain/user');
 
-exports.action = async function(event) {
+exports.__metadata = {
+	name: 'user.invite',
+	description: 'seeds an INVITED user within an org',
+	triggers: {
+		seed: {
+			params: {
+				externalId: 'string',
+				roles: 'array',
+				additionalAttributes: {
+					type: 'object',
+					optional: true
+				}
+			},
+			context: {
+				org_: 'state'
+			}
+		}
+	}
 }
 
-exports.seed = async function(event) {
-	const { deps } = event;
-	const store = deps.resolveSingle('store');
+async function doInvite(externalId, roles, additionalAttributes={}, org_, deps) {
+	const { store } = deps.resolve('store');
 
-	const externalId = _.get(event, 'params.externalId');
 	assert(externalId, 'externalId (i.e. email) is required');
-
-	const roles = _.get(event, 'params.roles');
 	assert(_.isArray(roles) && roles.length > 0, 'must seed with at least one role');
-
-	const org_ = _.get(event, 'context.org_');
 	assert(org_, 'parent org_ must be passed through context');
 
 	const org$ = org_.project('association');
@@ -29,15 +40,22 @@ exports.seed = async function(event) {
 		org: org$,
 		roles,
 		status: 'INVITED',
-		activeTs: Date.now(),  // WIP: is this right?  probably only set after activation
+		activeTs: Date.now()
 	});
 
-	const additionalAttributes = _.get(event, 'params.additionalAttributes') || {};
-	Object.keys(additionalAttributes).forEach(k => {
-		user_.set(k, additionalAttributes[k]);
-	})
+	Object.entries(additionalAttributes).forEach(([k, v]) => user_.set(k, v));
 
 	await store.save(user_);
 
 	return user_;
+}
+
+exports.seed = async function({ params={}, context={}, deps }) {
+	const { logger } = deps.resolve('logger');
+
+	logger.info('executing seed (name="user.invite")');
+
+	const { externalId, roles, additionalAttributes } = params;
+
+	return doInvite(externalId, roles, additionalAttributes, context.org_, deps);
 }

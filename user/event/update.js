@@ -7,10 +7,9 @@ const update = require('gell-session/event/update');
 const user = require('../../domain/user');
 
 exports.__metadata = {
-	name: 'session.update',
-	description: '"session.update" event',
+	name: 'user.update',
+	description: 'updates a single USER attribute',
 	triggers: {
-		effect: {},
 		action: {
 			params: {
 				id: 'uuid',
@@ -22,52 +21,41 @@ exports.__metadata = {
 	}
 }
 
-exports.effect = async function(event) {
-	const { context={}, deps } = event;
-
-	const { logger } = deps.resolve('logger');
-
-	logger.info('executing effect (name="session.update")');
-
-	throw new Error('NYI');
-}
-
-/**
- * WIP: should use generic session update event
- * 
- * @param {*} event 
- * @returns 
- */
-exports.action = async function(event) {
-	const { params={}, context={}, deps } = event;
-
-	const { logger } = deps.resolve('logger');
-
-	logger.info('executing action (name="session.update")');
-
-	const { id, attribute, value } = params;
-
+async function doUpdate(id, attribute, value, $txn, deps) {
 	const user_ = await lookup.effect({
 		params: {
 			key: {
-				id,
-				type: user.TYPE
+				type: user.TYPE,
+				id
 			},
 			failIfNotFound: true,
 			materialize: true
 		},
 		context: {
-			materializeF: user.materialize
+			materialize: user.materialize
 		},
-		deps: event.deps
+		deps
 	});
 
 	return update.effect({
-		params: { attribute, value },
+		params: {
+			attribute,
+			value
+		},
 		context: {
 			session_: user_,
-			$txn: context.$txn
+			$txn
 		},
-		deps: event.deps
+		deps
 	});
+}
+
+exports.action = async function({ params={}, context={}, deps }) {
+	const { logger } = deps.resolve('logger');
+
+	logger.info('executing action (name="user.update")');
+
+	const { id, attribute, value } = params;
+
+	return doUpdate(id, attribute, value, context.$txn, deps);
 }

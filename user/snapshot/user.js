@@ -1,90 +1,83 @@
 const assert = require('assert');
 const _ = require('lodash');
-const keys = require('when/keys');
 
 const lookup = require('gell-session/snapshot/lookup');
 
 const user = require('../../domain/user');
 
-/**
- * Returns user detail information
- * 
- * WIP: need to perform authorization
- * 	- not just by role (nodeadmin, operator, etc)
- * 	- allow access to own data
- * 	- allow access to node hierarchy descendants
- */
-const __metadata = {
-    name: 'user',
-    description: '"user" event',
-    triggers: {
-        effect: {},
-        api: {
-			roles: ['operations', 'node-admin']
-        }
-    }
+const ROLES = ['operations', 'node-admin'];
+
+exports.__metadata = {
+	name: 'user',
+	description: 'returns USER detail, including roles and active sessions',
+	triggers: {
+		effect: {
+			params: {
+				id: 'string'
+			}
+		},
+		api: {
+			params: {
+				id: {
+					type: 'string',
+					optional: true
+				}
+			}
+		}
+	}
 }
-exports.__metadata = __metadata;
 
 async function doLookup(id, deps) {
 	const { store } = deps.resolve('store');
 
 	const user$ = await lookup.effect({
-        params: {
-            key: {
-                type: user.TYPE,
-                id
-            },
-            // failIfNotFound: true
-        },
-        deps
-    });
+		params: {
+			key: {
+				type: user.TYPE,
+				id
+			}
+		},
+		deps
+	});
 
-    if (!user$) return;
-    
-    /**
-     * WIP: associate the org node with the user
-    const node$ = await orgStore.lookup({ id: user$.parentId });
-    user$.node = node$;
-    */
+	if (!user$) return;
 
-    const associations = await keys.all({
-        roles: store.drain('roles.user', { userId: user$.id }),
-        activeSessions: store.drain('sessions.active.user', { userId: user$.id })
-    });
+	const [roles$, activeSessions$] = await Promise.all([
+		store.drain('roles.user', { userId: user$.id }),
+		store.drain('sessions.active.user', { userId: user$.id })
+	]);
 
-    user$.roles = associations.roles.map(r => r.roleId);
-    user$.activeSessions = _.keyBy(associations.activeSessions, s => s.type);
-
-    return user.materialize(user$);
+	return user.materialize({
+		...user$,
+		roles: roles$.map(r => r.roleId),
+		activeSessions: _.keyBy(activeSessions$, s => s.type)
+	});
 }
 
-exports.effect = async function(event) {
-	const { params={}, deps } = event;
+function authorize(caller, id) {
+	const { userId, primaryRole } = caller.snapshotPartial(['userId', 'primaryRole']);
 
-    const { logger } = deps.resolve('logger');
+	if (userId === id || ROLES.includes(primaryRole)) return;
 
-    logger.info('executing effect (name="user")');
-
-    return doLookup(params.id, deps);
+	throw Object.assign(new Error(`unauthorized (role=${primaryRole})`), { status: 403 });
 }
 
-exports.api = async function(event) {
-	const { caller, params={}, deps } = event;
-	const { userId, primaryRole } = caller.snapshot();
-	const id = params.id || userId;
-
+exports.effect = async function({ params={}, deps }) {
 	const { logger } = deps.resolve('logger');
 
-    logger.info(`executing api (name="user") as role (name=${primaryRole})`);
+	logger.info('executing effect (name="user")');
 
-	if (userId !== id) {
-		if (!__metadata.triggers.api.roles.find(r => r === primaryRole)) {
-			const e = new Error(`unauthorized (role=${primaryRole})`);
-			e.status = 403;
-			throw e;
-		}
-	}
+	return doLookup(params.id, deps);
+}
 
-    return doLookup(id, deps);
+exports.api = async function({ caller, params={}, deps }) {
+	const { logger } = deps.resolve('logger');
+
+	logger.info('executing api (name="user")');
+
+	const id = params.id || caller.snapshotAttribute('userId');
+
+	authorize(caller, id);
+
+	return doLookup(id, deps);
 }

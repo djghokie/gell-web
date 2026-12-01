@@ -42,10 +42,7 @@ module.exports = async function* userSession(userName, deps) {
 	} finally {
 		await logout.effect({
 			params: {
-				sessionKey: {
-					type: 'FOO',
-					id: 'bar'
-				}
+				id: 'bar'
 			},
 			deps
 		});

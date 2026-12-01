@@ -2,46 +2,39 @@ const assert = require('assert');
 const _ = require('lodash');
 
 exports.__metadata = {
-    name: 'browser.authorize',
-    description: '"browser.authorize" event',
-    triggers: {
-        effect: {},
-        action: {}
-    }
+	name: 'browser.authorize',
+	description: 'authorizes a BROWSER session by associating an application USER',
+	triggers: {
+		effect: {
+			params: {
+				userId: 'string'
+			},
+			context: {
+				browser_: 'state'
+			}
+		}
+	}
 }
 
-/**
- * Authorize a BROWSER session by associating an application USER
- * 
- * WIP:
- *  - this is in the wrong location
- * 	- could eventually be a general authorize session event
- * 
- * WIP: this should probably take in WEB#IDENTITY instead of userId
- * 	- can do this once username/password authentication is done with identities
- * 
- * @param {*} event 
- */
-exports.effect = async function(event) {
-	const { params={}, context={}, deps } = event;
+async function doAuthorize(userId, browser_, deps) {
+	const { $userIndex } = deps.resolve('$userIndex');
 
-	const { logger, $userIndex } = deps.resolve('logger', '$userIndex');
-
-    logger.info('executing effect (name="browser.authorize")');
-
-	const { userId } = params;
 	assert(userId, 'userId is required');
+	assert(browser_, 'browser_ is required');
 
 	const user_ = await $userIndex.next({ id: userId }).value;
 	assert(user_, `user (id=${userId}) not found`);
 
-	// user.set('identity', identity_);
-
-	const { browser_ } = context;
-	
-	// TODO: check for changing roles and set isModified if so
 	browser_.set('userId', userId);
-	browser_.set('roles', user_.get('roles'));
+	browser_.set('roles', user_.snapshotAttribute('roles'));
 
 	return user_;
+}
+
+exports.effect = async function({ params={}, context={}, deps }) {
+	const { logger } = deps.resolve('logger');
+
+	logger.info('executing effect (name="browser.authorize")');
+
+	return doAuthorize(params.userId, context.browser_, deps);
 }

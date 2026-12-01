@@ -15,10 +15,6 @@ describe('invite user', function() {
 		}
 	})
 
-	it.skip('test', async function() {
-		await invite.action();
-	})
-
 	describe('seed', function() {
 		function assertAttributes(user$) {
 			assert(user$);
@@ -29,7 +25,7 @@ describe('invite user', function() {
 			assert.deepStrictEqual(user$.roles, ['OPERATOR']);
 			assert.strictEqual(user$.externalId, 'first@test.com');
 			assert.strictEqual(user$.status, 'INVITED');
-			assert.strictEqual(user$.parentId, org_.get('id'));
+			assert.strictEqual(user$.parentId, org_.snapshotAttribute('id'));
 			assert.deepStrictEqual(user$.org, org_.project('association'));
 			assert.strictEqual(user$.firstName, 'John');
 			assert.strictEqual(user$.lastName, 'Doe');

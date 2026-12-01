@@ -6,46 +6,48 @@ const end = require('gell-session/event/end');
 const websocket = require('../domain/websocket');
 
 exports.__metadata = {
+	name: 'websocket.disconnect',
+	description: 'ends a WEBSOCKET session when a connection is terminated',
 	triggers: {
 		effect: {
 			params: {
-				connectionId: 'string'
+				connectionId: 'string',
+				ttl: {
+					type: 'integer',
+					optional: true
+				}
 			},
 			transaction: 'JOIN'
 		}
 	}
 }
 
-/**
- * Ends an existing WEBSOCKET session when connection is terminated
- * 
- * WIP: gell-session 1.9
- * 	- use expire event
- * 
- * @param {*} event 
- */
-exports.effect = async function(event) {
-	const { params={}, context={}, deps } = event;
-	
-	const { connectionId } = params;
-
+async function doDisconnect(connectionId, ttl, $txn, deps) {
 	const { logger, store } = deps.resolve('logger', 'store');
 
 	logger.info(`websocket connection (id=${connectionId}) ended`);
 
-	const ws$ = await store.lookup({ id: connectionId, type: "WEB#WEBSOCKET" });
-	assert(ws$, `connection (id=${connectionId}) not found`);
+	const websocket$ = await store.lookup({ type: websocket.TYPE, id: connectionId });
+	assert(websocket$, `connection (id=${connectionId}) not found`);
 
-	const ws_ = websocket.materialize(ws$);
-	ws_.set('ttl', _.get(event, 'params.ttl'));
-
-	await end.effect({
+	return end.effect({
+		params: {
+			ttl
+		},
 		context: {
-			session_: ws_,
-			$txn: context.$txn
+			session_: websocket.materialize(websocket$),
+			$txn
 		},
 		deps
 	});
+}
 
-	return ws_;
+exports.effect = async function({ params={}, context={}, deps }) {
+	const { logger } = deps.resolve('logger');
+
+	logger.info('executing effect (name="websocket.disconnect")');
+
+	const { connectionId, ttl } = params;
+
+	return doDisconnect(connectionId, ttl, context.$txn, deps);
 }

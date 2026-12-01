@@ -1,63 +1,80 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const materialize = require('gell/state/materialize');
+const { all: materializeAll } = require('gell-state/materialize');
 
-const endLoginAll = require('./logout-all');
+const logoutAll = require('./logout-all');
 const login = require('../domain/login');
 
-/**
- * Creates a LOGIN session as a side effect (usually of authentication)
- * 
- * WIP: debatable whether or not the LOGIN and BROWSER sessions should share the same id
- * 	- technically two different sessions
- * 		- BRWOSER session is initiated before login in most applications
- * 	- in most cases there would only be one LOGIN session per BROWSER session
- * 	- logging out typically ends both the BROWSER and LOGIN sessions
- * 	- this could be revisited in the future
- * 
- * @param {*} event 
- * @returns 
- */
-exports.effect = async function(event) {
-	assert(event, 'event is required');
-	
-	const { user, session, deps } = event;
-	
-	assert(user, 'no user associated with event');
-	assert(session, 'no session associated with event');
-	assert(deps, 'no dependencies associated with event');
+exports.__metadata = {
+	name: 'login',
+	description: 'initiates a LOGIN session for an authenticated user',
+	triggers: {
+		effect: {
+			params: {
+				endActive: {
+					type: 'boolean',
+					optional: true
+				},
+				context: {
+					type: 'object',
+					optional: true
+				}
+			},
+			context: {
+				user_: 'state',
+				browser_: 'state'
+			},
+			transaction: 'JOIN'
+		}
+	}
+}
 
-	const { store } = await deps.resolve('store');
+async function doLogin(user_, browser_, endActive, loginContext, $txn, deps) {
+	const { logger } = deps.resolve('logger');
 
-	const { id: userId, userName } = user.snapshot();
+	assert(user_, 'user_ is required');
+	assert(browser_, 'browser_ is required');
 
-	/**
-	 * WIP: flag to end all active login sessions
-	 * 	- is this really needed for most apps?
-	 * 	- instead of a flag, use an $active stream as optional dependency
-	 * 
-	 * UPDATE:
-	 * 	- this should be enforced by a "login authority"
-	 * 	- see cardinality concept in README for more
-	 */
-	const endActive = _.get(event, 'params.endActive');
-	if (endActive) await endLoginAll.effect({ deps });
+	const { id: userId, userName } = user_.snapshotPartial(['id', 'userName']);
+	const { id, primaryRole } = browser_.snapshotPartial(['id', 'primaryRole']);
 
-	// WIP: delegate to a login authority
+	logger.info(`logging in user (id=${userId})`);
+
+	if (endActive) {
+		await logoutAll.effect({
+			params: {
+				userId
+			},
+			context: {
+				$txn
+			},
+			deps
+		});
+	}
+
 	const login_ = login.materialize({
-		id: session.get('id'),
+		id,
 		userId,
 		userName,
-		persona: session.get('primaryRole'),
+		persona: primaryRole,
 		activeTs: Date.now()
 	});
 
-	// allow additional attributes to be set
-	const context = _.get(event, 'params.context');
-	if (context) materialize.all(context, login_);
+	if (loginContext) materializeAll(loginContext, login_);
 
-	await store.save(login_);
+	$txn.next({ operation: 'put', item: login_ });
 
 	return login_;
+}
+
+exports.effect = async function({ params={}, context={}, deps }) {
+	const { logger } = deps.resolve('logger');
+
+	logger.info('executing effect (name="login")');
+
+	const { endActive, context: loginContext } = params;
+	const { user_, browser_, $txn } = context;
+
+	return doLogin(user_, browser_, endActive, loginContext, $txn, deps);
 }

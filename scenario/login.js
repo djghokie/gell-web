@@ -35,8 +35,7 @@ module.exports = async function* login(userName, deps) {
 		return logout.effect({
 			deps,
 			params: {
-				// sessionKey: { id: login_.id }
-				sessionKey: { type: 'FOO', id: 'bar' }
+				id: 'bar'
 			}
 		});
 	}
