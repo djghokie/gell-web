@@ -13,11 +13,11 @@
   "license": "ISC",
   "dependencies": {
     "gell": "^1.18.0",
-    "gell-cookie": "^0.4.0",
+    "gell-cookie": "^1.0.0",
     "gell-domain": "^1.1.2",
     "gell-session": "^1.12.0",
     "gell-state": "^1.0.0",
-    "gell-user": "file:../gell-user",
+    "gell-user": "^0.2.0",
     "lodash": "^4.18.1",
     "njwt": "^2.0.1",
     "uuid": "^14.0.3"
