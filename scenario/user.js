@@ -1,5 +1,4 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const user = require('gell-user/domain/user')
 const logout = require('../event/logout')
@@ -16,7 +15,7 @@ const logout = require('../event/logout')
  * @param {*} deps 
  */
 module.exports = async function* userSession(userName, deps) {
-	assert(_.isString(userName), 'userName is required');
+	assert(typeof userName === 'string', 'userName is required');
 	assert(deps, 'deps is required');
 
 	const { logger, store } = deps.resolve('logger', 'store');

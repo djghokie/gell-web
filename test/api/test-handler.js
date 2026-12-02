@@ -1,5 +1,4 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const { default: init } = require('gell-future');
 const { default: State } = require('gell-state');

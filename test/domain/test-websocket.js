@@ -1,5 +1,4 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const websocket = require('../../domain/websocket');
 
@@ -21,7 +20,7 @@ describe('websocket domain', function() {
 			const websocket$ = websocket_.snapshot();
 
 			assert.strictEqual(websocket$.type, 'WEB#WEBSOCKET');
-			assert(_.isNumber(websocket$.activeTs));
+			assert(typeof websocket$.activeTs === 'number');
 		})
 	})
 })

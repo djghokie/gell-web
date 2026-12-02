@@ -1,5 +1,4 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const lookup = require('gell-session/snapshot/lookup');
 

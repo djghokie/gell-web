@@ -1,5 +1,4 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const { default: State } = require('gell-state');
 
@@ -20,7 +19,7 @@ const { default: State } = require('gell-state');
  */
 module.exports = function* handler($bus, trigger, middleware=[]) {
 	assert($bus, '$bus is required');
-	assert(_.isString(trigger) && trigger.length > 0, 'trigger is required');
+	assert(typeof trigger === 'string' && trigger.length > 0, 'trigger is required');
 	assert(middleware.length === 0, 'middleware functions not yet supported');
 
 	const handler_ = new State();

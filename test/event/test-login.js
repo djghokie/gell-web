@@ -1,5 +1,4 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const login = require('../../event/login');
 const user = require('gell-user/domain/user');
@@ -69,7 +68,7 @@ describe('login event', function() {
 			const ended$ = await this.store.lookup({ type: 'WEB#LOGIN', id: active_.id });
 
 			assert(ended$.endedTs);
-			assert(_.isUndefined(ended$.activeTs));
+			assert(ended$.activeTs === undefined);
 		})
 
 		it('supports additional context attributes', async function() {

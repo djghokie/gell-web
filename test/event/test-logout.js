@@ -1,5 +1,4 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const logout = require('../../event/logout');
 const login = require('../../domain/login');
@@ -33,7 +32,7 @@ describe('logout event', function() {
 
 			assert(login$.endedTs);
 			assert.strictEqual(login$.status, 'ENDED');
-			assert(_.isUndefined(login$.activeTs));
+			assert(login$.activeTs === undefined);
 		})
 
 		it('saves ended LOGIN session', async function() {
@@ -43,7 +42,7 @@ describe('logout event', function() {
 			const login$ = await this.store.lookup({ type: login.TYPE, id: login_.id });
 
 			assert(login$.endedTs);
-			assert(_.isUndefined(login$.activeTs));
+			assert(login$.activeTs === undefined);
 		})
 
 		it('updates ttl', async function() {
@@ -63,7 +62,7 @@ describe('logout event', function() {
 			const ended_ = await logout.effect(event);
 			await $txn.return().value;
 
-			assert(_.isUndefined(ended_));
+			assert(ended_ === undefined);
 		})
 	})
 })

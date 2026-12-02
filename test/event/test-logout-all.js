@@ -1,5 +1,4 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const logoutAll = require('../../event/logout-all');
 const login = require('../../domain/login');

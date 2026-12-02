@@ -1,5 +1,4 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const { default: init } = require('gell-future');
 
@@ -48,7 +47,7 @@ describe('disconnect events', function() {
 
 			assert(ws$.endedTs);
 			assert(ws$.updatedTs);
-			assert(_.isUndefined(ws$.activeTs));
+			assert(ws$.activeTs === undefined);
 			assert.strictEqual(ws$.status, 'ENDED');
 		})
 
@@ -60,7 +59,7 @@ describe('disconnect events', function() {
 
 			assert(ws$.endedTs);
 			assert(ws$.updatedTs);
-			assert(_.isUndefined(ws$.activeTs));
+			assert(ws$.activeTs === undefined);
 			assert.strictEqual(ws$.status, 'ENDED');
 		})
 

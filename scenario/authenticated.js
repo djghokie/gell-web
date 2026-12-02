@@ -1,5 +1,4 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const user = require('gell-user/domain/user')
 const logout = require('../event/logout')
@@ -14,7 +13,7 @@ const logout = require('../event/logout')
  * 		- could with a call to next() i supposed but thats a little clunky
  */
 module.exports = async function* authenticated(userName, deps, $actions) {
-	assert(_.isString(userName), 'userName is required');
+	assert(typeof userName === 'string', 'userName is required');
 	assert(deps, 'deps is required');
 
 	async function login() {
