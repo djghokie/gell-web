@@ -1,6 +1,6 @@
 const assert = require('assert');
 
-const { init } = require('gell/future');
+const { default: init } = require('gell-future');
 
 const authorize = require('../../event/authorize');
 const connection = require('../../scenario/connection');

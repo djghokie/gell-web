@@ -1,6 +1,6 @@
 const { v4: uuid } = require('uuid');
 
-const { State } = require('gell');
+const { default: State } = require('gell-state');
 
 const browser = require('../domain/browser');
 

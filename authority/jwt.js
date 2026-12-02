@@ -3,7 +3,7 @@ const EventEmitter = require('events');
 const njwt = require('njwt');
 const { v4: uuid } = require('uuid');
 
-const { State } = require('gell');
+const { default: State } = require('gell-state');
 
 const { BrowserSession } = require('../domain/browser');
 

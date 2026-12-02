@@ -2,7 +2,7 @@ const assert = require('assert');
 
 const EventEmitter = require('events');
 
-const { State } = require('gell');
+const { default: State } = require('gell-state');
 const { materialize } = require('gell-cookie/work');
 
 module.exports = function* sessionLoader(cookieName) {

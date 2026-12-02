@@ -1,8 +1,8 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const { State } = require('gell');
-const { init } = require('gell/future');
+const { default: State } = require('gell-state');
+const { default: init } = require('gell-future');
 
 const sessionAuthority = require('../../authority/jwt');
 

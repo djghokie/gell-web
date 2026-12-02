@@ -1,4 +1,4 @@
-const { State } = require('gell');
+const { default: State } = require('gell-state');
 
 const { materialize } = require('gell-user/domain/user');
 

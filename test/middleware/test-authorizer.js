@@ -1,7 +1,7 @@
 const assert = require('assert');
 
-const { DependencyContainer } = require('gell');
-const { init } = require('gell/future');
+const { default: DependencyContainer } = require('gell-dependency/container');
+const { default: init } = require('gell-future');
 
 const apiAuthorizer = require('../../middlware/authorizer');
 const browser = require('../../domain/browser');

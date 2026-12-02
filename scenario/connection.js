@@ -2,7 +2,7 @@ const assert = require('assert');
 
 const { v4: uuid } = require('uuid');
 
-const { State } = require('gell');
+const { default: State } = require('gell-state');
 
 const connect = require('../event/connect');
 const authorize = require('../event/authorize');

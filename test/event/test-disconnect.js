@@ -1,7 +1,7 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const { init } = require('gell/future');
+const { default: init } = require('gell-future');
 
 const disconnect = require('../../event/disconnect');
 const connection = require('../../scenario/connection');
